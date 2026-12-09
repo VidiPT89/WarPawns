@@ -20,6 +20,7 @@ struct ProfileView: View {
             ("campaignStars", "star.fill", Campaign.totalStars(p.campaignStars)),
             ("tournamentsWon", "crown.fill", p.tournamentsWon),
             ("dailyWins", "calendar", p.dailyWins),
+            ("perfectLaunches", "star.circle.fill", p.perfectLaunches),
         ]
         ZStack {
             Backdrop()

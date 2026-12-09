@@ -45,6 +45,18 @@ final class GameRulesTests: XCTestCase {
         XCTAssertEqual(DailyChallenge.forDay(500), DailyChallenge.forDay(500))
     }
 
+    func testPerfectLaunchAddsSpinAndCharge() {
+        var normal = Battle(player: .preset(.emberLion), rival: .preset(.stoneRam))
+        var perfect = normal
+        normal.launch(.player, power: 0.8, angle: 0)
+        perfect.launch(.player, power: 0.8, angle: 0, perfect: true)
+        XCTAssertEqual(perfect[.player].spin - normal[.player].spin, Physics.perfectSpin, accuracy: 1e-9)
+        XCTAssertEqual(perfect[.player].meter, Physics.perfectCharge, accuracy: 1e-9)
+        let band = Battle.perfectBand(seed: 7, round: 0)
+        XCTAssertEqual(band.upperBound - band.lowerBound, Physics.perfectWidth, accuracy: 1e-9)
+        XCTAssertGreaterThan(band.lowerBound, Physics.minimumLaunch)
+    }
+
     func testRewardsArePaidOnce() {
         var progress = Progress()
         let match = decided(.player)

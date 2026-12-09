@@ -501,11 +501,18 @@ struct BattleView: View {
         }
     }
 
-    private func launch(power: Double, angle: Double) {
+    private func launch(power: Double, angle: Double, perfect: Bool = false) {
         guard let director, let match else { return }
         let rival = match.rivalLaunch(round: match.rounds.count)
-        director.battle.launch(.player, power: power, angle: angle)
-        director.battle.launch(.rival, power: training ? 0.6 : rival.power, angle: training ? 0 : rival.angle)
+        let rivalPerfect = !training && rival.perfect
+        director.battle.launch(.player, power: power, angle: angle, perfect: perfect)
+        director.battle.launch(.rival, power: training ? 0.6 : rival.power, angle: training ? 0 : rival.angle, perfect: rivalPerfect)
+        if perfect {
+            if !training { self.match?.perfects += 1 }
+            director.callout("perfect", over: .player, color: 0xFFC04A)
+            model.play(.perfect)
+        }
+        if rivalPerfect { director.callout("perfect", over: .rival, color: 0xB9C6D6) }
         director.running = true
         if !model.progress.hasLaunched { model.progress.hasLaunched = true }
         model.play(.launch)
@@ -520,8 +527,11 @@ struct BattleView: View {
         for event in events {
             switch event {
             case .clash(_, let strength):
-                model.play(.clash)
-                if Date().timeIntervalSince(lastClashBuzz) > 0.09 && strength > 0.2 {
+                model.play(strength >= ArenaDirector.smashStrength ? .smash : .clash)
+                if strength >= ArenaDirector.smashStrength {
+                    model.buzz(.smash)
+                    lastClashBuzz = Date()
+                } else if Date().timeIntervalSince(lastClashBuzz) > 0.09 {
                     model.buzz(.clash)
                     lastClashBuzz = Date()
                 }
@@ -710,11 +720,18 @@ struct BattleView: View {
                     }
                     .accessibilityIdentifier("battle.launch")
                 } else if !model.progress.hasLaunched || pulling {
-                    Text(pulling ? (power >= Physics.minimumLaunch ? model.t("readyLaunch") : model.t("weakLaunch")) : model.t("launchHint"))
+                    Text(inPerfectBand ? model.t("perfect") : pulling ? (power >= Physics.minimumLaunch ? model.t("readyLaunch") : model.t("weakLaunch")) : model.t("launchHint"))
                         .font(.rounded(15, .semibold))
-                        .foregroundStyle(pulling && power >= Physics.minimumLaunch ? Color.ember : Color.wpMuted)
+                        .foregroundStyle(inPerfectBand ? Color.amber : pulling && power >= Physics.minimumLaunch ? Color.ember : Color.wpMuted)
                         .frame(minHeight: 44)
                         .animation(nil, value: power)
+                } else if model.progress.wins < 3 {
+                    Label(model.t("perfectHint"), systemImage: "arrow.down")
+                        .font(.rounded(14, .semibold))
+                        .foregroundStyle(Color.wpMuted)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(minHeight: 44)
                 } else {
                     Image(systemName: "arrow.down")
                         .font(.rounded(22, .bold))
@@ -770,6 +787,8 @@ struct BattleView: View {
     }
 
     private var power: Double { min(1, max(0, Double(pull.height / maxPull))) }
+    private var perfectBand: ClosedRange<Double> { match?.perfectBand ?? 2...2 }
+    private var inPerfectBand: Bool { pulling && perfectBand.contains(power) }
     private var aim: Double { min(0.35, max(-0.35, Double(pull.width / maxPull) * 0.7)) }
 
     private func stadiumGesture(side: CGFloat) -> some Gesture {
@@ -783,9 +802,11 @@ struct BattleView: View {
                         model.play(.cord)
                     }
                     let before = power
+                    let wasPerfect = inPerfectBand
                     pull = CGSize(width: value.translation.width, height: max(0, value.translation.height))
                     director?.windUp[0] = 0.15 + power * 0.85
                     if (before < Physics.minimumLaunch) != (power < Physics.minimumLaunch) { model.buzz(.select) }
+                    if inPerfectBand && !wasPerfect { model.buzz(.select) }
                 case .fight:
                     guard let director else { return }
                     let geo = Art.StadiumGeometry(center: CGPoint(x: side / 2, y: side / 2), radius: side / 2 * 0.97)
@@ -802,9 +823,9 @@ struct BattleView: View {
                 case .ripcord:
                     pulling = false
                     if power >= Physics.minimumLaunch && !paused {
-                        let p = power, a = aim
+                        let p = power, a = aim, perfect = inPerfectBand
                         withAnimation(.easeOut(duration: 0.18)) { pull = .zero }
-                        launch(power: p, angle: a)
+                        launch(power: p, angle: a, perfect: perfect)
                     } else {
                         director?.windUp[0] = 0.15
                         withAnimation(.spring(response: 0.35, dampingFraction: 0.55)) { pull = .zero }
@@ -823,14 +844,21 @@ struct BattleView: View {
         let anchor = geo.point(Battle.playerStart)
         let end = CGPoint(x: anchor.x + pull.width, y: anchor.y + pull.height + 18)
         let ready = power >= Physics.minimumLaunch
+        let perfect = inPerfectBand
+        let band = perfectBand
+        let meter = side * 0.42
         return ZStack(alignment: .trailing) {
             Canvas { context, _ in
                 var cord = Path()
                 cord.move(to: CGPoint(x: anchor.x, y: anchor.y + geo.pawnRadius))
                 cord.addQuadCurve(to: end, control: CGPoint(x: (anchor.x + end.x) / 2 + pull.width * 0.2, y: (anchor.y + end.y) / 2))
-                context.stroke(cord, with: .color(ready ? .ember : .gold), style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: ready ? [] : [6, 5]))
+                let cordColor: Color = perfect ? .amber : ready ? .ember : .gold
+                if perfect {
+                    context.stroke(cord, with: .color(Color.amber.opacity(0.35)), style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                }
+                context.stroke(cord, with: .color(cordColor), style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: ready ? [] : [6, 5]))
                 let knob = CGRect(x: end.x - 13, y: end.y - 8, width: 26, height: 16)
-                context.fill(Path(roundedRect: knob, cornerRadius: 8), with: .color(ready ? .ember : .gold))
+                context.fill(Path(roundedRect: knob, cornerRadius: 8), with: .color(cordColor))
                 context.stroke(Path(roundedRect: knob, cornerRadius: 8), with: .color(.ink.opacity(0.4)), lineWidth: 1)
                 if pulling && (training || model.aimGuide) {
                     let dir = (Vec.zero - Battle.playerStart).normalized.rotated(aim)
@@ -845,18 +873,25 @@ struct BattleView: View {
             VStack(spacing: 6) {
                 ZStack(alignment: .bottom) {
                     Capsule().fill(Color.wpLine)
+                    if band.upperBound <= 1 {
+                        RoundedRectangle(cornerRadius: 3)
+                            .fill(Color.amber.opacity(perfect ? 0.9 : 0.45))
+                            .frame(width: 18, height: meter * CGFloat(band.upperBound - band.lowerBound))
+                            .offset(y: -meter * CGFloat(band.lowerBound))
+                            .shadow(color: Color.amber.opacity(perfect ? 0.8 : 0), radius: 6)
+                    }
                     Capsule()
                         .fill(LinearGradient(colors: [.amber, .ember], startPoint: .top, endPoint: .bottom))
-                        .frame(height: max(8, side * 0.42 * CGFloat(power)))
+                        .frame(width: 10, height: max(8, meter * CGFloat(power)))
                     Rectangle()
                         .fill(Color.wpText.opacity(0.5))
                         .frame(height: 1.5)
-                        .offset(y: -side * 0.42 * CGFloat(Physics.minimumLaunch))
+                        .offset(y: -meter * CGFloat(Physics.minimumLaunch))
                 }
-                .frame(width: 10, height: side * 0.42)
-                Text("\(Int((power * 100).rounded()))")
-                    .font(.mono(12))
-                    .foregroundStyle(Color.wpMuted)
+                .frame(width: 18, height: meter)
+                Text(perfect ? "★" : "\(Int((power * 100).rounded()))")
+                    .font(.mono(12, .bold))
+                    .foregroundStyle(perfect ? Color.amber : Color.wpMuted)
                     .frame(width: 34)
             }
             .padding(.trailing, 2)
@@ -1005,6 +1040,47 @@ struct BattleView: View {
         .padding(.horizontal, 24)
         .padding(.bottom, 16)
         .frame(maxWidth: 560)
+        .background(alignment: .top) {
+            if won && !reduceMotion { Confetti(colors: [Color.beast(winnerBuild.core), .ember, .amber, .gold]).ignoresSafeArea() }
+        }
+    }
+}
+
+/// A short burst of paper that falls once over the victory screen, then is gone.
+struct Confetti: View {
+    let colors: [Color]
+    @State private var start = Date()
+    @State private var done = false
+    private let pieces: [(x: Double, delay: Double, speed: Double, drift: Double, spin: Double, size: Double)] = (0..<90).map { _ in
+        (Double.random(in: 0...1), Double.random(in: 0...0.8), Double.random(in: 0.22...0.45), Double.random(in: -0.08...0.08), Double.random(in: 3...9), Double.random(in: 6...11))
+    }
+
+    var body: some View {
+        TimelineView(.animation(paused: done)) { timeline in
+            let t = timeline.date.timeIntervalSince(start)
+            Canvas { context, size in
+                guard !done, t < 4.4 else { return }
+                for (i, p) in pieces.enumerated() {
+                    let local = t - p.delay
+                    guard local > 0 else { continue }
+                    let y = -20 + local * p.speed * size.height
+                    guard y < size.height + 20 else { continue }
+                    let x = p.x * size.width + sin(local * 3 + Double(i)) * 18 + p.drift * local * size.width
+                    var g = context
+                    g.opacity = max(0, min(1, 4.4 - t))
+                    g.translateBy(x: x, y: y)
+                    g.rotate(by: .radians(local * p.spin))
+                    g.scaleBy(x: cos(local * p.spin * 0.7), y: 1)
+                    g.fill(Path(CGRect(x: -p.size / 2, y: -p.size / 4, width: p.size, height: p.size / 2)), with: .color(colors[i % colors.count]))
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .task {
+            try? await Task.sleep(for: .seconds(4.5))
+            done = true
+        }
     }
 }
 

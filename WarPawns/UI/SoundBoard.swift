@@ -2,7 +2,7 @@ import AVFoundation
 import UIKit
 
 enum Cue: Hashable {
-    case cord, launch, clash, ringOut, victory, tap
+    case cord, launch, clash, ringOut, victory, tap, perfect, smash
     case beast(Beast)
 }
 
@@ -39,6 +39,10 @@ final class SoundBoard {
         buffers[.tap] = render(0.05) { t, _ in sin(2 * .pi * 1400 * t) * 0.35 * exp(-t * 80) }
         buffers[.ringOut] = render(0.7) { t, _ in
             (sin(2 * .pi * 98 * t) * 0.7 + sin(2 * .pi * 147 * t) * 0.25) * Self.env(t, 0.01, 0.7)
+        }
+        buffers[.perfect] = renderNotes([1046.5, 1568.0], each: 0.07, tail: 0.35)
+        buffers[.smash] = render(0.32) { t, n in
+            (sin(2 * .pi * (140 - 80 * t) * t) * 0.9 * exp(-t * 11) + Self.noise(&n) * 0.55 * exp(-t * 28))
         }
         buffers[.victory] = renderNotes([523.25, 659.25, 783.99], each: 0.16, tail: 0.5)
         for beast in Beast.allCases {
@@ -125,15 +129,16 @@ final class SoundBoard {
     }
 }
 
-/// Haptics: light on launch, medium on a clash, rigid when the beast leaves, warning on a ring-out.
+/// Haptics: light on launch, medium on a clash, heavy on a smash, rigid when the beast leaves, warning on a ring-out.
 enum Haptics {
-    case launch, clash, beast, ringOut, select
+    case launch, clash, smash, beast, ringOut, select
 
     @MainActor
     func play() {
         switch self {
         case .launch: UIImpactFeedbackGenerator(style: .light).impactOccurred()
         case .clash: UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        case .smash: UIImpactFeedbackGenerator(style: .heavy).impactOccurred(intensity: 1)
         case .beast: UIImpactFeedbackGenerator(style: .rigid).impactOccurred(intensity: 1)
         case .ringOut: UINotificationFeedbackGenerator().notificationOccurred(.warning)
         case .select: UISelectionFeedbackGenerator().selectionChanged()

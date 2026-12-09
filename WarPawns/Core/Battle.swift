@@ -56,6 +56,10 @@ enum Physics {
     static let tiebreakTime = 30.0
     static let launchSpeed = 1.55
     static let minimumLaunch = 0.18
+    /// A release inside the round's perfect band adds spin and charges the beast.
+    static let perfectWidth = 0.1
+    static let perfectSpin = 0.15
+    static let perfectCharge = 0.35
     static let maxSpin = 1.25
     /// The floor is a shallow bowl: everything slides back towards the centre.
     static let bowl = 0.85
@@ -238,12 +242,21 @@ struct Battle {
         return (towardCentre.rotated(a) * (p * Physics.launchSpeed), 0.55 + p * 0.45)
     }
 
-    mutating func launch(_ side: Side, power: Double, angle: Double) {
+    mutating func launch(_ side: Side, power: Double, angle: Double, perfect: Bool = false) {
         let start = side == .player ? Battle.playerStart : Battle.rivalStart
         let state = Battle.launchState(power: power, angle: angle, from: start)
         self[side].pos = start
         self[side].vel = state.vel
-        self[side].spin = state.spin
+        self[side].spin = state.spin + (perfect ? Physics.perfectSpin : 0)
+        if perfect { self[side].meter = min(1, self[side].meter + Physics.perfectCharge) }
+    }
+
+    /// The perfect band for a round: 0.1 wide, centred between 0.72 and 0.93, so full power is not always best.
+    static func perfectBand(seed: UInt64, round: Int) -> ClosedRange<Double> {
+        var rng = SeededRandom(seed: seed &+ UInt64(round + 1) &* 104_729 &+ 0x9E)
+        _ = rng.next()
+        let centre = 0.72 + rng.unit() * 0.21
+        return (centre - Physics.perfectWidth / 2)...(centre + Physics.perfectWidth / 2)
     }
 
     // MARK: Step
@@ -568,6 +581,8 @@ struct Match {
     var rounds: [RoundResult] = []
     var ringOuts = 0
     var bursts = 0
+    /// The player's perfect launches in this match.
+    var perfects = 0
 
     init(player: PawnBuild, difficulty: Difficulty, wins: Int, seed: UInt64, arena: Arena = .emberColiseum) {
         self.player = player
@@ -621,11 +636,15 @@ struct Match {
     }
 
     /// The rival's launch for a round: power by level, angle from the seed.
-    func rivalLaunch(round: Int) -> (power: Double, angle: Double) {
+    func rivalLaunch(round: Int) -> (power: Double, angle: Double, perfect: Bool) {
         var rng = SeededRandom(seed: seed &+ UInt64(round + 1) &* 7919)
         _ = rng.next()
-        return (difficulty.launchPower, -0.2 + rng.unit() * 0.4)
+        let angle = -0.2 + rng.unit() * 0.4
+        return (difficulty.launchPower, angle, rng.unit() < difficulty.perfectChance)
     }
+
+    /// The player's perfect band for the next round.
+    var perfectBand: ClosedRange<Double> { Battle.perfectBand(seed: seed, round: rounds.count) }
 
     var playerWins: Int { rounds.filter { $0.winner == .player }.count }
     var rivalWins: Int { rounds.filter { $0.winner == .rival }.count }

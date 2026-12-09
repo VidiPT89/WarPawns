@@ -21,6 +21,23 @@ final class ArenaDirector {
     }
     var onEvents: (([BattleEvent]) -> Void)?
 
+    /// A word that rises from a spot on the floor and fades: Perfect, Smash, Blocked.
+    struct Callout {
+        var key: String
+        var pos: Vec
+        /// When set, the word rides above that pawn instead of staying on its spot.
+        var side: Side?
+        var age: Double
+        var color: UInt32
+    }
+    private(set) var callouts: [Callout] = []
+    /// A white burst where the hardest hits land.
+    private(set) var flash: (pos: Vec, life: Double)?
+    /// A few frames of stillness on a heavy hit, so it lands with weight.
+    private var hitStop = 0.0
+    /// Clashes above this strength (about the top tenth) freeze, flash and shout.
+    static let smashStrength = 3.5
+
     private var previous: [Vec]
     private var lastDate: Date?
     private var accumulator = 0.0
@@ -72,6 +89,17 @@ final class ArenaDirector {
         accumulator = 0
         lastDate = nil
         shake = 0
+        callouts.removeAll()
+        flash = nil
+        hitStop = 0
+    }
+
+    func callout(_ key: String, at pos: Vec, color: UInt32) {
+        callouts.append(Callout(key: key, pos: pos, side: nil, age: 0, color: color))
+    }
+
+    func callout(_ key: String, over side: Side, color: UInt32) {
+        callouts.append(Callout(key: key, pos: battle[side].pos, side: side, age: 0, color: color))
     }
 
     /// Advances the simulation to `date`. Returns the interpolation factor.
@@ -91,6 +119,10 @@ final class ArenaDirector {
             return 1
         }
         guard running, !battle.isOver else { return 1 }
+        if hitStop > 0 {
+            hitStop -= frame
+            return accumulator / Physics.dt
+        }
         accumulator += frame
         var events: [BattleEvent] = []
         while accumulator >= Physics.dt {
@@ -127,6 +159,13 @@ final class ArenaDirector {
             }
             shocks.append(Shock(pos: point, age: 0, color: 0xF6BD58, strength: min(1.5, strength)))
             if !reduceMotion { shake = max(shake, min(1, strength * 0.45)) }
+            if strength >= ArenaDirector.smashStrength {
+                callout("smash", at: point, color: 0xFFC04A)
+                if !reduceMotion {
+                    hitStop = 0.075
+                    flash = (point, 0.22)
+                }
+            }
         case .wall(_, let point, let strength):
             guard strength > 0.15 else { return }
             for k in 0..<Int(4 + strength * 8) {
@@ -148,7 +187,9 @@ final class ArenaDirector {
                 let a = atan2(-p.vel.y, -p.vel.x) + Double(k - 4) * 0.12
                 sparks.append(Spark(pos: p.pos, vel: Vec(x: cos(a), y: sin(a)) * Double.random(in: 0.4...0.9), life: 0.3, color: p.build.core.colorHex))
             }
-        case .guardUp, .blocked:
+        case .blocked(let side):
+            callout("blocked", over: side, color: 0xE4B15A)
+        case .guardUp:
             break
         case .roundOver(let result):
             guard result.reason == .breakOut, let winner = result.winner else { break }
@@ -179,6 +220,9 @@ final class ArenaDirector {
             shards[i].life -= dt
         }
         shards.removeAll { $0.life <= 0 }
+        for i in callouts.indices { callouts[i].age += dt }
+        callouts.removeAll { $0.age > 0.9 }
+        if let f = flash { flash = f.life - dt > 0 ? (f.pos, f.life - dt) : nil }
         for i in eruptions.indices { eruptions[i].age += dt }
         eruptions.removeAll { $0.age > $0.duration + 0.25 }
         // The stadium settles in 0.18 s.
@@ -244,6 +288,27 @@ struct ArenaCanvas: View {
                      with: .color(Color(hex: shock.color).opacity(0.8 * (1 - p))), lineWidth: 2.5 * CGFloat(1 - p) + 0.5)
         }
 
+        // On the floor under each pawn: a glow that grows with spin, and a ring that marks yours.
+        for i in 0..<2 {
+            let pawn = battle.pawns[i]
+            guard !pawn.isOut else { continue }
+            let c = geo.point(director.position(i, alpha))
+            let spin = director.running ? min(1, max(0, pawn.spin)) : director.windUp[i]
+            let glow = r * CGFloat(1.5 + spin * 0.5)
+            g.fill(Path(ellipseIn: CGRect(x: c.x - glow, y: c.y - glow * geo.squash, width: glow * 2, height: glow * 2 * geo.squash)),
+                   with: .radialGradient(Gradient(colors: [Color(hex: pawn.build.core.colorHex).opacity(0.28 * spin), .clear]),
+                                         center: c, startRadius: 0, endRadius: glow))
+            let ring = r * 1.32
+            let marker = Path(ellipseIn: CGRect(x: c.x - ring, y: c.y - ring * geo.squash + r * 0.18, width: ring * 2, height: ring * 2 * geo.squash))
+            if i == 0 {
+                let low = director.running && pawn.spin < 0.3
+                let beat = low && !director.reduceMotion ? 0.5 + 0.5 * sin(director.clock * 14) : 1
+                g.stroke(marker, with: .color((low ? Color(hex: 0xE5484D) : Color.ember).opacity(0.75 * beat)), lineWidth: low ? 2.5 : 1.8)
+            } else {
+                g.stroke(marker, with: .color((dark ? Color.white : Color.black).opacity(0.18)), style: StrokeStyle(lineWidth: 1.2, dash: [3, 4]))
+            }
+        }
+
         // Pawns: the one nearer the bottom is drawn last.
         let order = [0, 1].sorted { director.position($0, alpha).y < director.position($1, alpha).y }
         for i in order {
@@ -297,6 +362,15 @@ struct ArenaCanvas: View {
             g.stroke(p, with: .color(Color(hex: spark.color).opacity(min(1, spark.life * 3))), style: StrokeStyle(lineWidth: 2, lineCap: .round))
         }
 
+        // The white burst of a heavy hit.
+        if let flash = director.flash {
+            let c = geo.point(flash.pos)
+            let f = flash.life / 0.22
+            let fr = r * CGFloat(2 + (1 - f) * 2.5)
+            g.fill(Path(ellipseIn: CGRect(x: c.x - fr, y: c.y - fr, width: fr * 2, height: fr * 2)),
+                   with: .radialGradient(Gradient(colors: [.white.opacity(0.9 * f), Color.amber.opacity(0.4 * f), .clear]), center: c, startRadius: 0, endRadius: fr))
+        }
+
         // Beasts leave the centre of their pawn: they grow from 0.2 to 1.7 and fade.
         for eruption in director.eruptions {
             let pawnPos = geo.point(director.position(eruption.side.rawValue, alpha))
@@ -321,6 +395,20 @@ struct ArenaCanvas: View {
                 .foregroundStyle(Color(hex: eruption.beast.colorHex))
             let labelY = max(14, pawnPos.y - size * 0.25 - size * 0.5 - 14)
             bg.draw(name, at: CGPoint(x: pawnPos.x, y: labelY), anchor: .center)
+        }
+
+        // Words that rise and fade.
+        for callout in director.callouts {
+            let c = geo.point(callout.side.map { director.position($0.rawValue, alpha) } ?? callout.pos)
+            let t = callout.age / 0.9
+            var cg = context
+            cg.opacity = t < 0.55 ? 1 : max(0, 1 - (t - 0.55) / 0.45)
+            let pop = director.reduceMotion ? 1 : 1 + 0.35 * max(0, 1 - callout.age / 0.12)
+            let rise = director.reduceMotion ? 0 : CGFloat(t) * r * 2.2
+            let label = Copy.text(callout.key, lang).uppercased()
+            let y = max(12, c.y - r * 2 - rise)
+            cg.draw(Text(label).font(.rounded(16 * pop, .black)).foregroundStyle(Color.black.opacity(0.5)), at: CGPoint(x: c.x + 1, y: y + 1.5), anchor: .center)
+            cg.draw(Text(label).font(.rounded(16 * pop, .black)).foregroundStyle(Color(hex: callout.color)), at: CGPoint(x: c.x, y: y), anchor: .center)
         }
     }
 }

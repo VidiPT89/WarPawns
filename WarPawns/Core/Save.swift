@@ -31,13 +31,14 @@ struct Progress: Codable, Equatable {
     /// Daily challenges won on consecutive days, ending with `dailyDay`.
     var dailyStreak = 0
     var dailyWins = 0
+    var perfectLaunches = 0
 
     init() {}
 
     private enum CodingKeys: String, CodingKey {
         case wins, losses, draws, ringOuts, bursts, streak, bestStreak, forged, selected, hasLaunched
         case xp, coins, achievements, campaignStars, arenasWon, blocks, tournamentsWon, trail, ownedTrails, tournament, rewardedBattles
-        case dailyDay, dailyStreak, dailyWins
+        case dailyDay, dailyStreak, dailyWins, perfectLaunches
     }
 
     /// Every field is optional on the way in, so an older or newer save never fails to load.
@@ -68,6 +69,7 @@ struct Progress: Codable, Equatable {
         dailyDay = try? c.decodeIfPresent(Int.self, forKey: .dailyDay)
         dailyStreak = max(0, (try? c.decodeIfPresent(Int.self, forKey: .dailyStreak)) ?? 0)
         dailyWins = max(0, (try? c.decodeIfPresent(Int.self, forKey: .dailyWins)) ?? 0)
+        perfectLaunches = max(0, (try? c.decodeIfPresent(Int.self, forKey: .perfectLaunches)) ?? 0)
         if !forged.core.isUnlocked(wins: wins) { forged.core = .emberLion }
         if case .preset(let beast) = selected, !beast.isUnlocked(wins: wins) { selected = .preset(.emberLion) }
     }
@@ -222,6 +224,7 @@ struct Progress: Codable, Equatable {
         }
         ringOuts += match.ringOuts
         bursts += match.bursts
+        perfectLaunches += match.perfects
         return unlocked.filter { !before.contains($0) }
     }
 

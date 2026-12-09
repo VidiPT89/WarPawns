@@ -698,4 +698,54 @@ check(reloadedDaily.dailyDay == 105 && reloadedDaily.dailyStreak == 1 && reloade
 check(Progress.decode(Data("{\"wins\":3}".utf8)).dailyDay == nil, "An old save has no daily state")
 check(Copy.table["ach_dailyStreak"] != nil && Copy.table["achd_dailyStreak"] != nil, "Ritual has a name and a description")
 
+// MARK: Perfect launch
+var bandCentres = Set<Int>()
+for seed in [UInt64(3), 42, 999, 123_456] {
+    for round in 0..<6 {
+        let band = Battle.perfectBand(seed: seed, round: round)
+        check(abs(band.upperBound - band.lowerBound - Physics.perfectWidth) < 1e-9 && band.lowerBound >= 0.66 && band.upperBound <= 0.99 && band.lowerBound > Physics.minimumLaunch, "Perfect band \(seed)/\(round) sits in the upper part of the meter")
+        check(band == Battle.perfectBand(seed: seed, round: round), "The same seed and round give the same band")
+        bandCentres.insert(Int((band.lowerBound * 100).rounded()))
+    }
+}
+check(bandCentres.count > 8, "The perfect band moves between rounds and matches")
+var normalShot = Battle(player: lion, rival: lion)
+var perfectShot = Battle(player: lion, rival: lion)
+normalShot.launch(.player, power: 0.8, angle: 0)
+perfectShot.launch(.player, power: 0.8, angle: 0, perfect: true)
+check(abs(perfectShot[.player].spin - normalShot[.player].spin - Physics.perfectSpin) < 1e-9 && perfectShot[.player].vel == normalShot[.player].vel, "A perfect launch adds spin, not speed")
+check(abs(perfectShot[.player].meter - normalShot[.player].meter - Physics.perfectCharge) < 1e-9, "A perfect launch charges the beast")
+check(perfectShot[.player].spin <= Physics.maxSpin, "A perfect launch stays under the spin cap")
+var fullMeter = Battle(player: lion, rival: lion)
+fullMeter[.player].meter = 0.9
+fullMeter.launch(.player, power: 1, angle: 0, perfect: true)
+check(fullMeter[.player].meter == 1, "The beast meter never overfills")
+var perfectCount: [Difficulty: Int] = [:]
+for level in Difficulty.allCases {
+    for seed in 0..<400 {
+        let m = Match(player: lion, rival: lion, difficulty: level, seed: UInt64(seed), arena: .emberColiseum)
+        if m.rivalLaunch(round: 0).perfect { perfectCount[level, default: 0] += 1 }
+    }
+}
+check((perfectCount[.rookie] ?? 0) == 0, "A rookie never launches perfectly")
+check((60...140).contains(perfectCount[.rival] ?? 0) && (150...250).contains(perfectCount[.champion] ?? 0), "Rivals hit perfect launches about a quarter and champions about half of the time")
+var perfectRounds = 0, perfectEnded = 0
+for seed in 0..<40 {
+    var b = Battle(player: PawnBuild.preset(Beast.allCases[seed % 8]), rival: PawnBuild.preset(Beast.allCases[(seed + 3) % 8]))
+    b.launch(.player, power: 0.85, angle: 0.1, perfect: true)
+    b.launch(.rival, power: 0.85, angle: -0.1, perfect: seed % 2 == 0)
+    var steps = 0
+    while !b.isOver && steps < 3000 { b.step(); steps += 1 }
+    perfectRounds += 1
+    if b.isOver { perfectEnded += 1 }
+}
+check(perfectEnded == perfectRounds, "Rounds with perfect launches still end")
+
+var perfectMatch = finished(.player)
+perfectMatch.perfects = 2
+var perfectProfile = Progress()
+_ = perfectProfile.apply(MatchReport(match: perfectMatch, battleID: "pf", mode: .quick), match: perfectMatch)
+check(perfectProfile.perfectLaunches == 2 && Progress.decode(perfectProfile.encoded()).perfectLaunches == 2, "Perfect launches are counted in the profile and saved")
+check(Copy.table["perfect"] != nil && Copy.table["smash"] != nil && Copy.table["blocked"] != nil, "Callouts have words in both languages")
+
 print("All \(checks) checks passed.")

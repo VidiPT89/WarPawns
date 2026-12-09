@@ -467,6 +467,11 @@ enum Art {
         let floorR = R * 0.89
         g.fill(circle(floorR), with: .radialGradient(Gradient(colors: [floorCentre, floorEdge]), center: CGPoint(x: 0, y: -floorR * 0.15), startRadius: 0, endRadius: floorR))
 
+        // The arena's own light pooled in the middle of the bowl.
+        let ambient = Color(hex: arena.accentHex)
+        g.fill(circle(floorR), with: .radialGradient(Gradient(colors: [ambient.opacity((dark ? 0.16 : 0.1) + pulse * 0.12), ambient.opacity(dark ? 0.04 : 0.02), .clear]),
+                                                     center: .zero, startRadius: 0, endRadius: floorR))
+
         // Concentric grooves and the gold thread.
         for k in 1...3 {
             g.stroke(circle(floorR * CGFloat(k) / 4), with: .color((dark ? Color.white : Color.black).opacity(0.05)), lineWidth: 1)

@@ -267,6 +267,15 @@ enum Difficulty: String, CaseIterable, Codable, Identifiable {
         }
     }
 
+    /// How often a rival of this level hits a perfect launch.
+    var perfectChance: Double {
+        switch self {
+        case .rookie: return 0
+        case .rival: return 0.25
+        case .champion: return 0.5
+        }
+    }
+
     /// The level the stadium offers for a given number of wins.
     static func suggested(wins: Int) -> Difficulty {
         if wins <= 2 { return .rookie }
