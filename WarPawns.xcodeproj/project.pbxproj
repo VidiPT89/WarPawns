@@ -1,0 +1,635 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		012C78F672676B53B19421C4 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A8690CFDB2DE127FCF395085 /* PrivacyInfo.xcprivacy */; };
+		03E08725C87E15BF7DBA40CC /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82A6E4B2550E64D1FF1EC333 /* Theme.swift */; };
+		147C25FF4DFDDE83E9054157 /* PawnArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F1149298ACD648FF462D15 /* PawnArt.swift */; };
+		1571625BCF5E8F343D12773F /* TournamentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 259C243BDB6CA30860637D9E /* TournamentView.swift */; };
+		207D1BAD48EE36F990EECBB9 /* Parts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 421702C050174E369F507A32 /* Parts.swift */; };
+		27BBEBD4BD6425F95E428264 /* Copy.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5CD018716F72859AFACF470 /* Copy.swift */; };
+		286364AB32E0D3DB8F3D5265 /* WarPawnsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37AE7526FA3C2137B2B0B409 /* WarPawnsUITests.swift */; };
+		2C494727FD11D5A4AB5FB680 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E68140B32D71312142EA9685 /* Assets.xcassets */; };
+		3691D267D8DF2AF92B196F4A /* GameRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24829C089E32208300AB3D70 /* GameRulesTests.swift */; };
+		3ACD463CC139BD213874E06F /* Opponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F02C66058B397C702945B02 /* Opponent.swift */; };
+		3D2CBE73469A9E2E3AD675A5 /* Battle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23EF6F507BC0AA1586121C46 /* Battle.swift */; };
+		47340E7287C1A4B56AEEE31B /* LaunchOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68FB288FEA8FA0D3B51E1B2C /* LaunchOptions.swift */; };
+		4FF81B704CD7A7FD0C8B4F1F /* Tournament.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06217D879F0C7C1AADB5C9C7 /* Tournament.swift */; };
+		518461897694A80B05B5B378 /* SoundBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41E925C3A490285A949DFD6C /* SoundBoard.swift */; };
+		58578BD8342DBC609F41C7C8 /* BattleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DAA200F1023E403895525FD /* BattleView.swift */; };
+		6134ED3634E6AEB1FAAFEFB0 /* CampaignView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 771767DC701A1E3919E9FBBF /* CampaignView.swift */; };
+		64D8E1F21D3FA97FD9ABF1C5 /* ForgeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19EB509B988553C57D3D5D0 /* ForgeView.swift */; };
+		69C598FA04D28789487B48FF /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B684111DB89429740A8A4E0 /* SettingsView.swift */; };
+		6F9F510266EC66A857FB0AEA /* Save.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07929688AAAA758B8D572966 /* Save.swift */; };
+		7595D738468D687FD69216A1 /* ArenaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2273540ADA3AFAB3519C8958 /* ArenaView.swift */; };
+		780D4EE02C82EB1CF0B6A56F /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = B302B925F5E14FF6C25B67CD /* Profile.swift */; };
+		8780DB9CF390D08B2757BE2D /* Campaign.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C220B9B09C271BCB1A23297 /* Campaign.swift */; };
+		9BA3DAC6DA7B6C725F7FEFE1 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43A30F559C2583D195560B3C /* ProfileView.swift */; };
+		A39A91DA22F81748D85FB374 /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05B4BA21A942E44082A1974 /* SplashView.swift */; };
+		A9450D56C4B6ADC89C5A563E /* CollectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A9AF21B2A13646ED531DD1F /* CollectionView.swift */; };
+		AFB4F3A1467F5EC3A1A1C4C9 /* Arena.swift in Sources */ = {isa = PBXBuildFile; fileRef = 744B4C11D6AA09589C75141C /* Arena.swift */; };
+		B27167344A52F6F34EE82E97 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 900CB65711FC29034253812A /* HomeView.swift */; };
+		B681FDE8FCDC991218073F7E /* WarPawnsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8010E66866B22D8652902396 /* WarPawnsApp.swift */; };
+		D8F3F608CD2F00747F4C96A7 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F9775E5183EFF51FE6FA293 /* AppModel.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		DDE078535AB51BD058998B22 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F1CE0345B661C50FB20FCAEA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C4FEDBDD209D0DF26AFD5054;
+			remoteInfo = WarPawns;
+		};
+		F412F56F98406AF7B0C8BCBC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F1CE0345B661C50FB20FCAEA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C4FEDBDD209D0DF26AFD5054;
+			remoteInfo = WarPawns;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		06217D879F0C7C1AADB5C9C7 /* Tournament.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tournament.swift; sourceTree = "<group>"; };
+		07929688AAAA758B8D572966 /* Save.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Save.swift; sourceTree = "<group>"; };
+		0DD2D7D21271DA4BF38E8908 /* WarPawnsUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = WarPawnsUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		2273540ADA3AFAB3519C8958 /* ArenaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaView.swift; sourceTree = "<group>"; };
+		23EF6F507BC0AA1586121C46 /* Battle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Battle.swift; sourceTree = "<group>"; };
+		24829C089E32208300AB3D70 /* GameRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameRulesTests.swift; sourceTree = "<group>"; };
+		259C243BDB6CA30860637D9E /* TournamentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TournamentView.swift; sourceTree = "<group>"; };
+		2F9775E5183EFF51FE6FA293 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		30356AFF4E91CFDDD6A07BCB /* WarPawnsTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = WarPawnsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		37AE7526FA3C2137B2B0B409 /* WarPawnsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WarPawnsUITests.swift; sourceTree = "<group>"; };
+		41E925C3A490285A949DFD6C /* SoundBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundBoard.swift; sourceTree = "<group>"; };
+		421702C050174E369F507A32 /* Parts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Parts.swift; sourceTree = "<group>"; };
+		43A30F559C2583D195560B3C /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		5A9AF21B2A13646ED531DD1F /* CollectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionView.swift; sourceTree = "<group>"; };
+		5B684111DB89429740A8A4E0 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		68FB288FEA8FA0D3B51E1B2C /* LaunchOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchOptions.swift; sourceTree = "<group>"; };
+		744B4C11D6AA09589C75141C /* Arena.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Arena.swift; sourceTree = "<group>"; };
+		771767DC701A1E3919E9FBBF /* CampaignView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CampaignView.swift; sourceTree = "<group>"; };
+		7F02C66058B397C702945B02 /* Opponent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Opponent.swift; sourceTree = "<group>"; };
+		8010E66866B22D8652902396 /* WarPawnsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WarPawnsApp.swift; sourceTree = "<group>"; };
+		82A6E4B2550E64D1FF1EC333 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		83F1149298ACD648FF462D15 /* PawnArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PawnArt.swift; sourceTree = "<group>"; };
+		8DAA200F1023E403895525FD /* BattleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleView.swift; sourceTree = "<group>"; };
+		900CB65711FC29034253812A /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		94A6110ED4B19046EAE1DF05 /* WarPawns.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = WarPawns.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9C220B9B09C271BCB1A23297 /* Campaign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Campaign.swift; sourceTree = "<group>"; };
+		A8188696A3CB52D9008D4828 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A8690CFDB2DE127FCF395085 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		B302B925F5E14FF6C25B67CD /* Profile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Profile.swift; sourceTree = "<group>"; };
+		D05B4BA21A942E44082A1974 /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
+		D5CD018716F72859AFACF470 /* Copy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Copy.swift; sourceTree = "<group>"; };
+		E68140B32D71312142EA9685 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F19EB509B988553C57D3D5D0 /* ForgeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		1456FCA041712E9999FA355C /* WarPawnsTests */ = {
+			isa = PBXGroup;
+			children = (
+				24829C089E32208300AB3D70 /* GameRulesTests.swift */,
+			);
+			path = WarPawnsTests;
+			sourceTree = "<group>";
+		};
+		31B01CCB82D4E1265E7FCDBE /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				94A6110ED4B19046EAE1DF05 /* WarPawns.app */,
+				30356AFF4E91CFDDD6A07BCB /* WarPawnsTests.xctest */,
+				0DD2D7D21271DA4BF38E8908 /* WarPawnsUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3FCAD9FEE3D0096194E6712F /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				2F9775E5183EFF51FE6FA293 /* AppModel.swift */,
+				2273540ADA3AFAB3519C8958 /* ArenaView.swift */,
+				8DAA200F1023E403895525FD /* BattleView.swift */,
+				771767DC701A1E3919E9FBBF /* CampaignView.swift */,
+				5A9AF21B2A13646ED531DD1F /* CollectionView.swift */,
+				F19EB509B988553C57D3D5D0 /* ForgeView.swift */,
+				900CB65711FC29034253812A /* HomeView.swift */,
+				68FB288FEA8FA0D3B51E1B2C /* LaunchOptions.swift */,
+				83F1149298ACD648FF462D15 /* PawnArt.swift */,
+				43A30F559C2583D195560B3C /* ProfileView.swift */,
+				5B684111DB89429740A8A4E0 /* SettingsView.swift */,
+				41E925C3A490285A949DFD6C /* SoundBoard.swift */,
+				D05B4BA21A942E44082A1974 /* SplashView.swift */,
+				82A6E4B2550E64D1FF1EC333 /* Theme.swift */,
+				259C243BDB6CA30860637D9E /* TournamentView.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		4243F95D4649595D3521EC20 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				744B4C11D6AA09589C75141C /* Arena.swift */,
+				23EF6F507BC0AA1586121C46 /* Battle.swift */,
+				9C220B9B09C271BCB1A23297 /* Campaign.swift */,
+				D5CD018716F72859AFACF470 /* Copy.swift */,
+				7F02C66058B397C702945B02 /* Opponent.swift */,
+				421702C050174E369F507A32 /* Parts.swift */,
+				B302B925F5E14FF6C25B67CD /* Profile.swift */,
+				07929688AAAA758B8D572966 /* Save.swift */,
+				06217D879F0C7C1AADB5C9C7 /* Tournament.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		4599B81551BDFFBD975CE2BC = {
+			isa = PBXGroup;
+			children = (
+				8D8F971C6A4CD05EC8F3B79D /* WarPawns */,
+				1456FCA041712E9999FA355C /* WarPawnsTests */,
+				A3871AB79044A1797CAA6BB5 /* WarPawnsUITests */,
+				31B01CCB82D4E1265E7FCDBE /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		8D8F971C6A4CD05EC8F3B79D /* WarPawns */ = {
+			isa = PBXGroup;
+			children = (
+				E68140B32D71312142EA9685 /* Assets.xcassets */,
+				A8188696A3CB52D9008D4828 /* Info.plist */,
+				A8690CFDB2DE127FCF395085 /* PrivacyInfo.xcprivacy */,
+				8010E66866B22D8652902396 /* WarPawnsApp.swift */,
+				4243F95D4649595D3521EC20 /* Core */,
+				3FCAD9FEE3D0096194E6712F /* UI */,
+			);
+			path = WarPawns;
+			sourceTree = "<group>";
+		};
+		A3871AB79044A1797CAA6BB5 /* WarPawnsUITests */ = {
+			isa = PBXGroup;
+			children = (
+				37AE7526FA3C2137B2B0B409 /* WarPawnsUITests.swift */,
+			);
+			path = WarPawnsUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		63351BF7A022561E1CBC819C /* WarPawnsUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6CDA2B06D893AAAB6F2BCC49 /* Build configuration list for PBXNativeTarget "WarPawnsUITests" */;
+			buildPhases = (
+				EC7DA7E06C3ABA4A1FD2482B /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FCB7A8B8DC22D713FBE702AC /* PBXTargetDependency */,
+			);
+			name = WarPawnsUITests;
+			packageProductDependencies = (
+			);
+			productName = WarPawnsUITests;
+			productReference = 0DD2D7D21271DA4BF38E8908 /* WarPawnsUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		799895872526A4F0D5F2ABB6 /* WarPawnsTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 56CD68213F8322BF0A32C164 /* Build configuration list for PBXNativeTarget "WarPawnsTests" */;
+			buildPhases = (
+				4C67D2280C5C0052AF9058D6 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				ADC3E5DDB8474F9D3BF4B55B /* PBXTargetDependency */,
+			);
+			name = WarPawnsTests;
+			packageProductDependencies = (
+			);
+			productName = WarPawnsTests;
+			productReference = 30356AFF4E91CFDDD6A07BCB /* WarPawnsTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		C4FEDBDD209D0DF26AFD5054 /* WarPawns */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 43551698EE624E1005B91EFA /* Build configuration list for PBXNativeTarget "WarPawns" */;
+			buildPhases = (
+				9A6FB619ACD99666A3B45A50 /* Sources */,
+				8BFB639AA4DDAB1D9B285969 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WarPawns;
+			packageProductDependencies = (
+			);
+			productName = WarPawns;
+			productReference = 94A6110ED4B19046EAE1DF05 /* WarPawns.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F1CE0345B661C50FB20FCAEA /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					63351BF7A022561E1CBC819C = {
+						DevelopmentTeam = S769436W24;
+						TestTargetID = C4FEDBDD209D0DF26AFD5054;
+					};
+					799895872526A4F0D5F2ABB6 = {
+						DevelopmentTeam = S769436W24;
+					};
+					C4FEDBDD209D0DF26AFD5054 = {
+						DevelopmentTeam = S769436W24;
+					};
+				};
+			};
+			buildConfigurationList = F9EBD74EB82172736DE78901 /* Build configuration list for PBXProject "WarPawns" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 4599B81551BDFFBD975CE2BC;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 31B01CCB82D4E1265E7FCDBE /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C4FEDBDD209D0DF26AFD5054 /* WarPawns */,
+				799895872526A4F0D5F2ABB6 /* WarPawnsTests */,
+				63351BF7A022561E1CBC819C /* WarPawnsUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		8BFB639AA4DDAB1D9B285969 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2C494727FD11D5A4AB5FB680 /* Assets.xcassets in Resources */,
+				012C78F672676B53B19421C4 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4C67D2280C5C0052AF9058D6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3691D267D8DF2AF92B196F4A /* GameRulesTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9A6FB619ACD99666A3B45A50 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D8F3F608CD2F00747F4C96A7 /* AppModel.swift in Sources */,
+				AFB4F3A1467F5EC3A1A1C4C9 /* Arena.swift in Sources */,
+				7595D738468D687FD69216A1 /* ArenaView.swift in Sources */,
+				3D2CBE73469A9E2E3AD675A5 /* Battle.swift in Sources */,
+				58578BD8342DBC609F41C7C8 /* BattleView.swift in Sources */,
+				8780DB9CF390D08B2757BE2D /* Campaign.swift in Sources */,
+				6134ED3634E6AEB1FAAFEFB0 /* CampaignView.swift in Sources */,
+				A9450D56C4B6ADC89C5A563E /* CollectionView.swift in Sources */,
+				27BBEBD4BD6425F95E428264 /* Copy.swift in Sources */,
+				64D8E1F21D3FA97FD9ABF1C5 /* ForgeView.swift in Sources */,
+				B27167344A52F6F34EE82E97 /* HomeView.swift in Sources */,
+				47340E7287C1A4B56AEEE31B /* LaunchOptions.swift in Sources */,
+				3ACD463CC139BD213874E06F /* Opponent.swift in Sources */,
+				207D1BAD48EE36F990EECBB9 /* Parts.swift in Sources */,
+				147C25FF4DFDDE83E9054157 /* PawnArt.swift in Sources */,
+				780D4EE02C82EB1CF0B6A56F /* Profile.swift in Sources */,
+				9BA3DAC6DA7B6C725F7FEFE1 /* ProfileView.swift in Sources */,
+				6F9F510266EC66A857FB0AEA /* Save.swift in Sources */,
+				69C598FA04D28789487B48FF /* SettingsView.swift in Sources */,
+				518461897694A80B05B5B378 /* SoundBoard.swift in Sources */,
+				A39A91DA22F81748D85FB374 /* SplashView.swift in Sources */,
+				03E08725C87E15BF7DBA40CC /* Theme.swift in Sources */,
+				4FF81B704CD7A7FD0C8B4F1F /* Tournament.swift in Sources */,
+				1571625BCF5E8F343D12773F /* TournamentView.swift in Sources */,
+				B681FDE8FCDC991218073F7E /* WarPawnsApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EC7DA7E06C3ABA4A1FD2482B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				286364AB32E0D3DB8F3D5265 /* WarPawnsUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		ADC3E5DDB8474F9D3BF4B55B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C4FEDBDD209D0DF26AFD5054 /* WarPawns */;
+			targetProxy = F412F56F98406AF7B0C8BCBC /* PBXContainerItemProxy */;
+		};
+		FCB7A8B8DC22D713FBE702AC /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C4FEDBDD209D0DF26AFD5054 /* WarPawns */;
+			targetProxy = DDE078535AB51BD058998B22 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		153A43D424D465ACB1D0A925 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = WarPawns/Info.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ividi.WarPawns;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		2A729F919A2BC8D4F72F61BC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ividi.WarPawnsTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WarPawns.app/WarPawns";
+			};
+			name = Release;
+		};
+		73C1BF5841FA3FA88BEF1AF0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = S769436W24;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		928620A1F882962508A14662 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = S769436W24;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		A31A10AB4624BE774F2FC5D4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = WarPawns/Info.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ividi.WarPawns;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A3B9243FEC5980A8F457BDF0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ividi.WarPawnsUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = WarPawns;
+			};
+			name = Release;
+		};
+		D46FAE4A57FFE0496197B701 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ividi.WarPawnsTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WarPawns.app/WarPawns";
+			};
+			name = Debug;
+		};
+		F66A015C2863F5FF583EF420 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ividi.WarPawnsUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = WarPawns;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		43551698EE624E1005B91EFA /* Build configuration list for PBXNativeTarget "WarPawns" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A31A10AB4624BE774F2FC5D4 /* Debug */,
+				153A43D424D465ACB1D0A925 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		56CD68213F8322BF0A32C164 /* Build configuration list for PBXNativeTarget "WarPawnsTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D46FAE4A57FFE0496197B701 /* Debug */,
+				2A729F919A2BC8D4F72F61BC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6CDA2B06D893AAAB6F2BCC49 /* Build configuration list for PBXNativeTarget "WarPawnsUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F66A015C2863F5FF583EF420 /* Debug */,
+				A3B9243FEC5980A8F457BDF0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F9EBD74EB82172736DE78901 /* Build configuration list for PBXProject "WarPawns" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				73C1BF5841FA3FA88BEF1AF0 /* Debug */,
+				928620A1F882962508A14662 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F1CE0345B661C50FB20FCAEA /* Project object */;
+}
