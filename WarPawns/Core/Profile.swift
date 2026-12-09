@@ -2,7 +2,7 @@ import Foundation
 
 /// Achievements with stable ids and real conditions.
 enum Achievement: String, CaseIterable, Codable, Identifiable {
-    case firstWin, firstSummon, fourBeasts, timedGuard, allArenas, campaign, tournament
+    case firstWin, firstSummon, fourBeasts, timedGuard, allArenas, campaign, tournament, dailyStreak
 
     var id: String { rawValue }
 
@@ -15,6 +15,7 @@ enum Achievement: String, CaseIterable, Codable, Identifiable {
         case .allArenas: return "map.fill"
         case .campaign: return "flag.checkered"
         case .tournament: return "crown.fill"
+        case .dailyStreak: return "calendar"
         }
     }
 }
@@ -53,6 +54,7 @@ enum PlayMode: Equatable {
     case quick
     case campaign(String)
     case tournament(isFinal: Bool)
+    case daily(day: Int)
 }
 
 /// What happened in a finished match, as the profile needs it.
@@ -98,6 +100,8 @@ struct Reward: Equatable {
     var levelAfter = 1
     var stars = 0
     var firstClear = false
+    /// The first daily win of the day, paid once.
+    var dailyBonus = false
 
     var leveledUp: Bool { levelAfter > levelBefore }
 }
@@ -110,6 +114,10 @@ enum Economy {
     static let campaignClearXP = 100
     static let tournamentCoins = 200
     static let tournamentXP = 250
+    static let dailyCoins = 80
+    static let dailyXP = 120
+    /// Daily wins on consecutive days needed for the streak achievement.
+    static let dailyStreakGoal = 3
     static let maxLevel = 30
 
     /// Total XP needed to reach a level: 150 for level 2, 450 for 3, 900 for 4…

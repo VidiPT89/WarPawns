@@ -11,6 +11,7 @@ struct HomeView: View {
     @State private var showSettings = false
     @State private var showBattle = false
     @State private var showTraining = false
+    @State private var daily: DailyChallenge?
     @State private var appeared = false
 
     var body: some View {
@@ -62,6 +63,10 @@ struct HomeView: View {
         }
         .fullScreenCover(isPresented: $showBattle) {
             BattleView()
+                .environment(model)
+        }
+        .fullScreenCover(item: $daily) { challenge in
+            BattleView(kind: .daily(challenge))
                 .environment(model)
         }
         .fullScreenCover(isPresented: $showTraining) {
@@ -147,6 +152,14 @@ struct HomeView: View {
         return Copy.stage(t.stage, of: t, model.lang)
     }
 
+    private var dailyDetail: String {
+        let today = DailyChallenge.today()
+        if model.progress.dailyDone(today.day) { return model.t("dailyDone") }
+        let streak = model.progress.currentDailyStreak(today: today.day)
+        let rival = Copy.name(today.rival.core, model.lang)
+        return streak > 0 ? "\(rival) · \(String(format: model.t("dailyStreakN"), streak))" : "\(rival) · \(Copy.name(today.arena, model.lang))"
+    }
+
     private func actions(columns: Int) -> some View {
         let items: [(String, String, String, () -> Void)] = [
             ("battle", "bolt.fill", Copy.name(Difficulty.suggested(wins: model.progress.wins), model.lang), {
@@ -157,6 +170,9 @@ struct HomeView: View {
             }),
             ("tournament", "crown.fill", tournamentDetail, {
                 model.play(.tap); path.append(.tournament)
+            }),
+            ("daily", "calendar", dailyDetail, {
+                model.play(.tap); daily = DailyChallenge.today()
             }),
             ("training", "figure.mind.and.body", model.t("trainingDetail"), {
                 model.play(.tap); showTraining = true

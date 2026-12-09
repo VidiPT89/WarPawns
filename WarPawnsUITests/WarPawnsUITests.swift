@@ -26,7 +26,7 @@ final class WarPawnsUITests: XCTestCase {
     }
 
     func testHomeOffersEveryMode() {
-        for id in ["battle", "campaign", "tournament", "training", "collection", "forge", "profile"] {
+        for id in ["battle", "campaign", "tournament", "daily", "training", "collection", "forge", "profile"] {
             XCTAssertTrue(reveal("home.\(id)").waitForExistence(timeout: 5), "Home shows \(id)")
         }
     }
@@ -75,6 +75,14 @@ final class WarPawnsUITests: XCTestCase {
         XCTAssertTrue(start.waitForExistence(timeout: 5))
         start.tap()
         XCTAssertTrue(element("nextBout").waitForExistence(timeout: 5))
+    }
+
+    func testDailyChallengeOpensWithItsRival() {
+        reveal("home.daily").tap()
+        XCTAssertTrue(app.staticTexts["Daily Challenge"].waitForExistence(timeout: 5))
+        XCTAssertTrue(element("battle.start").exists)
+        element("battle.close").tap()
+        XCTAssertTrue(element("home.battle").waitForExistence(timeout: 5))
     }
 
     func testProfileShowsLevelOne() {

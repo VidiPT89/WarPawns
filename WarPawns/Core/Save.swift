@@ -26,12 +26,18 @@ struct Progress: Codable, Equatable {
     var tournament: Tournament?
     /// Ids of matches already paid out, so a reward can never be counted twice.
     var rewardedBattles: [String] = []
+    /// The last day a daily challenge was won, as `DailyChallenge.day`.
+    var dailyDay: Int?
+    /// Daily challenges won on consecutive days, ending with `dailyDay`.
+    var dailyStreak = 0
+    var dailyWins = 0
 
     init() {}
 
     private enum CodingKeys: String, CodingKey {
         case wins, losses, draws, ringOuts, bursts, streak, bestStreak, forged, selected, hasLaunched
         case xp, coins, achievements, campaignStars, arenasWon, blocks, tournamentsWon, trail, ownedTrails, tournament, rewardedBattles
+        case dailyDay, dailyStreak, dailyWins
     }
 
     /// Every field is optional on the way in, so an older or newer save never fails to load.
@@ -59,6 +65,9 @@ struct Progress: Codable, Equatable {
         if !ownedTrails.contains(trail) { trail = .beast }
         tournament = try? c.decodeIfPresent(Tournament.self, forKey: .tournament)
         rewardedBattles = (try? c.decodeIfPresent([String].self, forKey: .rewardedBattles)) ?? []
+        dailyDay = try? c.decodeIfPresent(Int.self, forKey: .dailyDay)
+        dailyStreak = max(0, (try? c.decodeIfPresent(Int.self, forKey: .dailyStreak)) ?? 0)
+        dailyWins = max(0, (try? c.decodeIfPresent(Int.self, forKey: .dailyWins)) ?? 0)
         if !forged.core.isUnlocked(wins: wins) { forged.core = .emberLion }
         if case .preset(let beast) = selected, !beast.isUnlocked(wins: wins) { selected = .preset(.emberLion) }
     }
@@ -129,6 +138,15 @@ struct Progress: Codable, Equatable {
                 reward.coins += Economy.tournamentCoins
                 reward.xp += Economy.tournamentXP
             }
+        case .daily(let day):
+            if report.winner == .player && !dailyDone(day) {
+                dailyStreak = dailyDay == day - 1 ? dailyStreak + 1 : 1
+                dailyDay = day
+                dailyWins += 1
+                reward.dailyBonus = true
+                reward.coins += Economy.dailyCoins
+                reward.xp += Economy.dailyXP
+            }
         }
 
         coins += reward.coins
@@ -148,6 +166,16 @@ struct Progress: Codable, Equatable {
         if Set(Arena.battleArenas).isSubset(of: arenasWon) { achievements.insert(.allArenas) }
         if Campaign.isComplete(campaignStars) { achievements.insert(.campaign) }
         if tournamentsWon >= 1 { achievements.insert(.tournament) }
+        if dailyStreak >= Economy.dailyStreakGoal { achievements.insert(.dailyStreak) }
+    }
+
+    /// Whether the daily challenge of this day has already been won.
+    func dailyDone(_ day: Int) -> Bool { dailyDay.map { $0 >= day } ?? false }
+
+    /// The streak as it stands today: it lapses once a whole day goes by without a daily win.
+    func currentDailyStreak(today: Int) -> Int {
+        guard let dailyDay, dailyDay >= today - 1 else { return 0 }
+        return dailyStreak
     }
 
     /// Buys a trail if it is affordable and not owned. Returns whether it was bought.

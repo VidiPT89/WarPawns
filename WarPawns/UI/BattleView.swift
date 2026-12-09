@@ -1,10 +1,11 @@
 import SwiftUI
 
-/// Where a battle comes from: a quick match, training, a campaign encounter or a tournament bout.
+/// Where a battle comes from: a quick match, training, a campaign encounter, a tournament bout or the daily challenge.
 enum BattleKind: Equatable {
     case quick, training
     case campaign(Encounter)
     case tournament(rival: PawnBuild, level: Difficulty, arena: Arena, isFinal: Bool, stage: String)
+    case daily(DailyChallenge)
 }
 
 /// Battle: choose, count down, launch with the ripcord, fight with dash, guard and summon, result.
@@ -81,6 +82,9 @@ struct BattleView: View {
             case .tournament(_, let level, let stageArena, _, _):
                 difficulty = level
                 arena = stageArena
+            case .daily(let daily):
+                difficulty = daily.difficulty
+                arena = daily.arena
             default:
                 break
             }
@@ -115,6 +119,7 @@ struct BattleView: View {
         switch kind {
         case .campaign(let encounter): return encounter.rival
         case .tournament(let rival, _, _, _, _): return rival
+        case .daily(let daily): return daily.rival
         default: return PawnBuild.preset(Match.rivalBeast(difficulty: difficulty, wins: model.progress.wins, seed: seed))
         }
     }
@@ -125,6 +130,7 @@ struct BattleView: View {
         case .training: return model.t("training")
         case .campaign: return model.t("campaign")
         case .tournament(_, _, _, _, let stage): return stage
+        case .daily: return model.t("daily")
         }
     }
 
@@ -163,6 +169,7 @@ struct BattleView: View {
                             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.wpLine))
                     } else {
                         if case .campaign(let encounter) = kind { encounterCard(encounter) }
+                        if case .daily(let daily) = kind { dailyCard(daily) }
                         rivalCard
                     }
 
@@ -317,6 +324,42 @@ struct BattleView: View {
         .accessibilityElement(children: .combine)
     }
 
+    private func dailyCard(_ daily: DailyChallenge) -> some View {
+        let done = model.progress.dailyDone(daily.day)
+        let streak = model.progress.currentDailyStreak(today: daily.day)
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Label(dailyDate(daily.day).uppercased(), systemImage: "calendar")
+                    .font(.rounded(11, .heavy))
+                    .tracking(1)
+                    .foregroundStyle(Color.wpMuted)
+                Spacer()
+                if streak > 0 {
+                    Text(String(format: model.t("dailyStreakN"), streak))
+                        .font(.rounded(12, .bold))
+                        .foregroundStyle(Color.amber)
+                }
+            }
+            Text(done ? model.t("dailyDone") : String(format: model.t("dailyIntro"), Economy.dailyCoins, Economy.dailyXP))
+                .font(.rounded(14, .medium))
+                .foregroundStyle(done ? Color.amber : Color.wpMuted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.wpCard))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(done ? Color.amber.opacity(0.6) : Color.wpLine))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The challenge's calendar date, in the app's language.
+    private func dailyDate(_ day: Int) -> String {
+        var style = Date.FormatStyle(date: .long, time: .omitted)
+        style.locale = Locale(identifier: model.lang == .pt ? "pt_PT" : "en_GB")
+        style.timeZone = TimeZone(identifier: "UTC") ?? .current
+        return Date(timeIntervalSince1970: Double(day) * 86_400).formatted(style)
+    }
+
     private var arenaRow: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(model.t("arena"))
@@ -402,7 +445,7 @@ struct BattleView: View {
             match = Match(player: player, difficulty: difficulty, wins: model.progress.wins, seed: seed, arena: arena)
         case .training:
             match = Match(player: player, difficulty: difficulty, wins: model.progress.wins, seed: seed, arena: .training)
-        case .campaign, .tournament:
+        case .campaign, .tournament, .daily:
             match = Match(player: player, rival: rivalBuild, difficulty: difficulty, seed: seed, arena: arena)
         }
         newBeasts = []
@@ -464,7 +507,7 @@ struct BattleView: View {
         director.battle.launch(.player, power: power, angle: angle)
         director.battle.launch(.rival, power: training ? 0.6 : rival.power, angle: training ? 0 : rival.angle)
         director.running = true
-        model.progress.hasLaunched = true
+        if !model.progress.hasLaunched { model.progress.hasLaunched = true }
         model.play(.launch)
         model.buzz(.launch)
         arenaStatus = "\(model.t("round")) \(match.rounds.count + 1): \(Copy.name(match.player.core, model.lang)) — \(Copy.name(match.rival.core, model.lang))"
@@ -537,6 +580,7 @@ struct BattleView: View {
         switch kind {
         case .campaign(let encounter): mode = .campaign(encounter.id)
         case .tournament(_, _, _, let isFinal, _): mode = .tournament(isFinal: isFinal)
+        case .daily(let daily): mode = .daily(day: daily.day)
         default: mode = .quick
         }
         let report = MatchReport(match: match, battleID: "\(seed)-\(match.rounds.count)-\(mode)", mode: mode, blocks: blocks)
@@ -926,7 +970,7 @@ struct BattleView: View {
 
             VStack(spacing: 12) {
                 switch kind {
-                case .quick, .training:
+                case .quick, .training, .daily:
                     PrimaryButton(title: model.t("again"), icon: "arrow.clockwise") { again() }
                     SecondaryButton(title: model.t("home"), icon: "house.fill") {
                         model.play(.tap)
@@ -976,6 +1020,11 @@ struct RewardPanel: View {
                 pill("+\(reward.coins)", icon: "circle.hexagongrid.fill", label: Copy.text("coins", lang))
                 pill("+\(reward.xp)", icon: "arrow.up.circle.fill", label: Copy.text("xp", lang))
                 if campaign { StarRow(stars: reward.stars, size: 18).padding(.horizontal, 12).frame(height: 40) }
+            }
+            if reward.dailyBonus {
+                Label("\(Copy.text("dailyBonus", lang)) +\(Economy.dailyCoins) · +\(Economy.dailyXP) \(Copy.text("xp", lang))", systemImage: "calendar")
+                    .font(.rounded(14, .bold))
+                    .foregroundStyle(Color.amber)
             }
             if reward.leveledUp {
                 Label(String(format: Copy.text("levelUp", lang), reward.levelAfter), systemImage: "chevron.up.2")

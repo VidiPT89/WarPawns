@@ -204,6 +204,14 @@ enum Copy {
         "achd_campaign": ("Vence os doze combates da campanha.", "Win all twelve campaign encounters."),
         "ach_tournament": ("Campeão", "Champion"),
         "achd_tournament": ("Ganha um torneio.", "Win a tournament."),
+        "ach_dailyStreak": ("Ritual", "Ritual"),
+        "achd_dailyStreak": ("Vence o desafio diário três dias seguidos.", "Win the daily challenge three days in a row."),
+        "daily": ("Desafio diário", "Daily Challenge"),
+        "dailyIntro": ("Um rival novo todos os dias, igual para toda a gente. A primeira vitória do dia paga +%d moedas e +%d XP.", "A new rival every day, the same for everyone. The day's first win pays +%d coins and +%d XP."),
+        "dailyDone": ("Feito hoje · volta amanhã", "Done today · back tomorrow"),
+        "dailyStreakN": ("Sequência: %d", "Streak: %d"),
+        "dailyBonus": ("Bónus diário", "Daily bonus"),
+        "dailyWins": ("Desafios diários", "Daily challenges"),
         "trail_beast": ("Da fera", "Beast's own"),
         "trail_ember": ("Brasa", "Ember"),
         "trail_frost": ("Geada", "Frost"),
@@ -384,6 +392,7 @@ enum Copy {
         "dash", "guard", "summon", "breakOut", "pause", "resume", "quit", "training", "trainingDetail", "arena", "go", "summonReady", "restart", "cooldown", "ready", "tipLaunch", "tipSteer", "tipDash", "tipGuard", "tipSummon", "tipDone", "arenaTraining", "arenaEmberColiseum", "arenaGlacialRing", "arenaTempestCircuit", "arenaAncientGrove", "arenaNeonFoundry", "arenaCelestialRift", "briefTraining", "briefEmberColiseum", "briefGlacialRing", "briefTempestCircuit", "briefAncientGrove", "briefNeonFoundry", "briefCelestialRift", "arenaWakesAt", "arenaWakesAtOne",
         "tiebreak", "matchDraw", "draws", "drawReplay", "launchButton", "launchNow", "leftHanded", "newHere",
         "campaign", "tournament", "profile", "campaignTitle", "campaignIntro", "chapterLabel", "chapter0", "chapter1", "chapter2", "chapter3", "boss", "starsHint", "lockedEncounter", "campaignDone", "enc_c1e1", "enc_c1e2", "enc_c1b", "enc_c2e1", "enc_c2e2", "enc_c2b", "enc_c3e1", "enc_c3e2", "enc_c3b", "enc_c4e1", "enc_c4e2", "enc_c4b", "rule_c1e1", "rule_c1e2", "rule_c1b", "rule_c2e1", "rule_c2e2", "rule_c2b", "rule_c3e1", "rule_c3e2", "rule_c3b", "rule_c4e1", "rule_c4e2", "rule_c4b", "tournamentIntro", "quarterFinal", "semiFinal", "final", "nextBout", "startTournament", "newTournament", "abandon", "abandonConfirm", "youWonTournament", "knockedOut", "tournamentWinner", "tournamentPrize", "continue", "coins", "xp", "levelN", "levelUp", "newAchievement", "retry", "back", "xpToNext", "maxLevel", "spiritCoins", "achievements", "trails", "trailsHint", "equip", "equipped", "buy", "campaignStars", "tournamentsWon", "earnHint", "ach_firstWin", "achd_firstWin", "ach_firstSummon", "achd_firstSummon", "ach_fourBeasts", "achd_fourBeasts", "ach_timedGuard", "achd_timedGuard", "ach_allArenas", "achd_allArenas", "ach_campaign", "achd_campaign", "ach_tournament", "achd_tournament", "trail_beast", "trail_ember", "trail_frost", "trail_aurora", "trail_gold", "trail_shadow",
+        "ach_dailyStreak", "achd_dailyStreak", "daily", "dailyIntro", "dailyDone", "dailyStreakN", "dailyBonus", "dailyWins",
     ]
 
     static let author = "Developed by David Arsénio Martins"

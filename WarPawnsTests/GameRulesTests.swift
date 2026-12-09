@@ -34,6 +34,17 @@ final class GameRulesTests: XCTestCase {
         XCTAssertFalse(battle.summon(.player), "Summon needs a full bar")
     }
 
+    func testDailyBonusIsPaidOncePerDay() {
+        var progress = Progress()
+        let match = decided(.player)
+        let first = progress.apply(MatchReport(match: match, battleID: "d1", mode: .daily(day: 500)), match: match)
+        let second = progress.apply(MatchReport(match: match, battleID: "d2", mode: .daily(day: 500)), match: match)
+        XCTAssertTrue(first.dailyBonus)
+        XCTAssertFalse(second.dailyBonus)
+        XCTAssertEqual(progress.dailyWins, 1)
+        XCTAssertEqual(DailyChallenge.forDay(500), DailyChallenge.forDay(500))
+    }
+
     func testRewardsArePaidOnce() {
         var progress = Progress()
         let match = decided(.player)

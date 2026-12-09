@@ -18,6 +18,7 @@
 		3691D267D8DF2AF92B196F4A /* GameRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24829C089E32208300AB3D70 /* GameRulesTests.swift */; };
 		3ACD463CC139BD213874E06F /* Opponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F02C66058B397C702945B02 /* Opponent.swift */; };
 		3D2CBE73469A9E2E3AD675A5 /* Battle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23EF6F507BC0AA1586121C46 /* Battle.swift */; };
+		467EECDE1355E638D7A755C1 /* Daily.swift in Sources */ = {isa = PBXBuildFile; fileRef = F39AC8E193EF16C25BD5BDCE /* Daily.swift */; };
 		47340E7287C1A4B56AEEE31B /* LaunchOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68FB288FEA8FA0D3B51E1B2C /* LaunchOptions.swift */; };
 		4FF81B704CD7A7FD0C8B4F1F /* Tournament.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06217D879F0C7C1AADB5C9C7 /* Tournament.swift */; };
 		518461897694A80B05B5B378 /* SoundBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41E925C3A490285A949DFD6C /* SoundBoard.swift */; };
@@ -89,6 +90,7 @@
 		D5CD018716F72859AFACF470 /* Copy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Copy.swift; sourceTree = "<group>"; };
 		E68140B32D71312142EA9685 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F19EB509B988553C57D3D5D0 /* ForgeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeView.swift; sourceTree = "<group>"; };
+		F39AC8E193EF16C25BD5BDCE /* Daily.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Daily.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -139,6 +141,7 @@
 				23EF6F507BC0AA1586121C46 /* Battle.swift */,
 				9C220B9B09C271BCB1A23297 /* Campaign.swift */,
 				D5CD018716F72859AFACF470 /* Copy.swift */,
+				F39AC8E193EF16C25BD5BDCE /* Daily.swift */,
 				7F02C66058B397C702945B02 /* Opponent.swift */,
 				421702C050174E369F507A32 /* Parts.swift */,
 				B302B925F5E14FF6C25B67CD /* Profile.swift */,
@@ -312,6 +315,7 @@
 				6134ED3634E6AEB1FAAFEFB0 /* CampaignView.swift in Sources */,
 				A9450D56C4B6ADC89C5A563E /* CollectionView.swift in Sources */,
 				27BBEBD4BD6425F95E428264 /* Copy.swift in Sources */,
+				467EECDE1355E638D7A755C1 /* Daily.swift in Sources */,
 				64D8E1F21D3FA97FD9ABF1C5 /* ForgeView.swift in Sources */,
 				B27167344A52F6F34EE82E97 /* HomeView.swift in Sources */,
 				47340E7287C1A4B56AEEE31B /* LaunchOptions.swift in Sources */,

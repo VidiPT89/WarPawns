@@ -654,4 +654,48 @@ shortRound.time = Physics.tiebreakTime
 shortRound.step()
 check(shortRound.isOver && shortRound.time < Physics.roundTime, "The tiebreak clock is shorter")
 
+// MARK: Daily challenge
+var lisbon = Calendar(identifier: .gregorian)
+lisbon.timeZone = TimeZone(identifier: "Europe/Lisbon")!
+var tokyo = Calendar(identifier: .gregorian)
+tokyo.timeZone = TimeZone(identifier: "Asia/Tokyo")!
+let lateLisbon = lisbon.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 23, minute: 59))!
+let earlyLisbon = lisbon.date(from: DateComponents(year: 2026, month: 12, day: 10, hour: 0, minute: 1))!
+check(DailyChallenge.day(for: earlyLisbon, calendar: lisbon) == DailyChallenge.day(for: lateLisbon, calendar: lisbon) + 1, "The daily challenge turns over at local midnight")
+let tokyoNoon = tokyo.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 12))!
+check(DailyChallenge.day(for: tokyoNoon, calendar: tokyo) == DailyChallenge.day(for: lateLisbon, calendar: lisbon), "The same calendar date is the same challenge in every time zone")
+check(DailyChallenge.forDay(20_431) == DailyChallenge.forDay(20_431), "A day always brings the same challenge")
+var dailyCores = Set<Beast>(), dailyArenas = Set<Arena>(), dailyLevels = Set<Difficulty>()
+for day in 20_000..<20_400 {
+    let d = DailyChallenge.forDay(day)
+    dailyCores.insert(d.rival.core); dailyArenas.insert(d.arena); dailyLevels.insert(d.difficulty)
+    check(d.arena != .training && d.rival != PawnBuild.preset(d.rival.core) && d.difficulty != .rookie, "Daily \(day) is a real arena, a mixed build and at least rival level")
+}
+check(dailyCores.count == Beast.allCases.count && dailyArenas.count == Arena.battleArenas.count && dailyLevels == [.rival, .champion], "Every beast, arena and level comes up over the year")
+check(DailyChallenge.forDay(20_430) != DailyChallenge.forDay(20_431), "Consecutive days differ")
+
+var dailyPay = Progress()
+let dailyWin = finished(.player)
+let dw = dailyPay.apply(MatchReport(match: dailyWin, battleID: "dy1", mode: .daily(day: 100)), match: dailyWin)
+check(dw.dailyBonus && dw.coins == Economy.winCoins + Economy.dailyCoins && dw.xp == Economy.winXP + Economy.dailyXP, "The day's first daily win pays the bonus")
+check(dailyPay.dailyDone(100) && !dailyPay.dailyDone(101) && dailyPay.dailyStreak == 1 && dailyPay.dailyWins == 1, "The daily win is recorded")
+let dw2 = dailyPay.apply(MatchReport(match: dailyWin, battleID: "dy2", mode: .daily(day: 100)), match: dailyWin)
+check(!dw2.dailyBonus && dw2.coins == Economy.winCoins && dailyPay.dailyWins == 1, "A second win on the same day pays only the normal win")
+let dailyLoss = finished(.rival)
+let dl = dailyPay.apply(MatchReport(match: dailyLoss, battleID: "dy3", mode: .daily(day: 101)), match: dailyLoss)
+check(!dl.dailyBonus && !dailyPay.dailyDone(101) && dailyPay.dailyStreak == 1, "A daily loss pays no bonus and leaves the streak alone")
+_ = dailyPay.apply(MatchReport(match: dailyWin, battleID: "dy4", mode: .daily(day: 101)), match: dailyWin)
+check(dailyPay.dailyStreak == 2 && !dailyPay.achievements.contains(.dailyStreak), "The next day extends the streak")
+let dw5 = dailyPay.apply(MatchReport(match: dailyWin, battleID: "dy5", mode: .daily(day: 102)), match: dailyWin)
+check(dailyPay.dailyStreak == 3 && dw5.newAchievements.contains(.dailyStreak), "Three days in a row unlock Ritual")
+check(dailyPay.currentDailyStreak(today: 102) == 3 && dailyPay.currentDailyStreak(today: 103) == 3 && dailyPay.currentDailyStreak(today: 104) == 0, "The streak lapses after a missed day")
+_ = dailyPay.apply(MatchReport(match: dailyWin, battleID: "dy6", mode: .daily(day: 105)), match: dailyWin)
+check(dailyPay.dailyStreak == 1 && dailyPay.achievements.contains(.dailyStreak), "A gap restarts the streak; the achievement stays")
+let oldDaily = dailyPay.apply(MatchReport(match: dailyWin, battleID: "dy7", mode: .daily(day: 103)), match: dailyWin)
+check(!oldDaily.dailyBonus && dailyPay.dailyDay == 105, "An older day cannot be paid after a newer one")
+let reloadedDaily = Progress.decode(dailyPay.encoded())
+check(reloadedDaily.dailyDay == 105 && reloadedDaily.dailyStreak == 1 && reloadedDaily.dailyWins == dailyPay.dailyWins, "The daily state survives a reload")
+check(Progress.decode(Data("{\"wins\":3}".utf8)).dailyDay == nil, "An old save has no daily state")
+check(Copy.table["ach_dailyStreak"] != nil && Copy.table["achd_dailyStreak"] != nil, "Ritual has a name and a description")
+
 print("All \(checks) checks passed.")

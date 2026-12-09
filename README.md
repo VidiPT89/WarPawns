@@ -17,13 +17,14 @@
 - ✅ Seven arenas with their own floor rules: Ember Coliseum (hot sectors), Glacial Ring (ice), Tempest Circuit (winds), Ancient Grove (roots), Neon Foundry (ramps and a springy rim), Celestial Rift (a timed star gate) and a neutral Training Bowl
 - ✅ Campaign, the Spirit Trials: four chapters of three encounters, each chapter ending in a boss with a readable rule card, and up to three stars per encounter
 - ✅ Eight-pawn knockout tournament with an arena per stage; the bouts you are not in are fought by the engine, not drawn at random, and the bracket is kept between launches
-- ✅ Profile with level and XP, Spirit Coins, seven achievements and a trail shop; trails are cosmetic only and never change the fight
+- ✅ Daily Challenge: one mixed rival build, level and arena per calendar day, the same on every device; the day's first win pays a bonus, and three days in a row earn an achievement
+- ✅ Profile with level and XP, Spirit Coins, eight achievements and a trail shop; trails are cosmetic only and never change the fight
 - ✅ Every reward is paid once per match (win, loss or draw), and training never pays out
 - ✅ Training mode with a step-by-step tutorial and an idle rival, no rewards
 - ✅ Pause at any time; the battle also pauses when the app leaves the foreground
 - ✅ Forge: energy ring, spirit core, forge disc and performance tip, with the pawn spinning as you build it
 - ✅ A collection that opens as you win, with a bestiary for every beast
-- ✅ Records on the device: wins, losses, ring-outs, beast summons, best streak, campaign stars and tournaments won
+- ✅ Records on the device: wins, losses, ring-outs, beast summons, best streak, campaign stars, tournaments won and daily challenges won
 - ✅ A short opening presentation, then straight into the arena
 - ✅ Runtime language switch: Português (PT-PT) and English, independent of the system language
 - ✅ Dark mode, Light mode and System mode
@@ -68,7 +69,7 @@ Select the `WarPawns` scheme and run with `⌘R`. For a physical device, set you
 
 From the home arena, open **Battle**, choose a pawn, an arena and a rival level, then pull the ripcord after the countdown. While the pawns spin, drag on the stadium to steer. **Dash** gives a short burst and costs spin, **Guard** softens the next hit for a moment, and **Summon** calls your beast out once the bar is full. The round is yours when the other pawn rings out, spins down or breaks apart. First to two rounds takes the match.
 
-**Campaign** leads you through twelve encounters, one after another. **Tournament** sets up an eight-pawn bracket and keeps it until you finish or leave. **Training** walks you through every control against an idle rival. **Collection** shows every beast you have woken. **Forge** builds a custom pawn and keeps it on the device. **Profile** shows your level, coins, records and achievements, and is where you buy and choose trails. **Settings** is where you choose Português (PT-PT) or English, Dark, Light or System appearance, control sensitivity, the aim line, the launch button, left-handed buttons, sound and haptics.
+**Campaign** leads you through twelve encounters, one after another. **Tournament** sets up an eight-pawn bracket and keeps it until you finish or leave. **Daily Challenge** brings a new rival every day, with a bonus for the day's first win. **Training** walks you through every control against an idle rival. **Collection** shows every beast you have woken. **Forge** builds a custom pawn and keeps it on the device. **Profile** shows your level, coins, records and achievements, and is where you buy and choose trails. **Settings** is where you choose Português (PT-PT) or English, Dark, Light or System appearance, control sensitivity, the aim line, the launch button, left-handed buttons, sound and haptics.
 
 ## 🧪 Testing
 
@@ -78,7 +79,7 @@ Run the engine checks on macOS:
 ./scripts/test.sh
 ```
 
-The checks cover stat assembly, launches, spin loss, collisions, ring-outs and break-outs, each beast power, dash, guard and summon with their cooldowns, every arena's floor rules, the rival at each level (it acts and never freezes), best of three, unlocks, the economy (coins, XP, levels, rewards paid once), campaign stars and unlocks, the tournament bracket and its simulated bouts, the trail shop, saves and that every user-facing string exists in both languages.
+The checks cover stat assembly, launches, spin loss, collisions, ring-outs and break-outs, each beast power, dash, guard and summon with their cooldowns, every arena's floor rules, the rival at each level (it acts and never freezes), best of three, unlocks, the economy (coins, XP, levels, rewards paid once), campaign stars and unlocks, the tournament bracket and its simulated bouts, the daily challenge (local midnight, one bonus a day, streaks), the trail shop, saves and that every user-facing string exists in both languages.
 
 Run the Xcode unit and UI tests on a simulator:
 
