@@ -57,6 +57,19 @@ final class GameRulesTests: XCTestCase {
         XCTAssertGreaterThan(band.lowerBound, Physics.minimumLaunch)
     }
 
+    func testCounterDashIsStrongerAndFree() {
+        var battle = Battle(player: .preset(.emberLion), rival: .preset(.stoneRam))
+        battle.launch(.player, power: 0.8, angle: 0)
+        battle.launch(.rival, power: 0.8, angle: 0)
+        battle[.player].counterTimer = Physics.counterWindow
+        battle[.player].dashCooldown = Physics.dashCooldown
+        let spin = battle[.player].spin
+        XCTAssertTrue(battle.dash(.player, toward: Vec(x: 1, y: 0)))
+        XCTAssertEqual(battle[.player].spin, spin)
+        XCTAssertTrue(battle.drainEvents().contains(.counter(side: .player)))
+        XCTAssertFalse(battle[.player].canCounter)
+    }
+
     func testRewardsArePaidOnce() {
         var progress = Progress()
         let match = decided(.player)

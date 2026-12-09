@@ -33,7 +33,6 @@ extension Color {
     static let wpText = Color(uiColor: .dynamic(dark: 0xF4EFE6, light: 0x1C1714))
     static let wpMuted = Color(uiColor: .dynamic(dark: 0x9C978E, light: 0x6E655C))
     static let wpLine = Color(uiColor: .dynamic(dark: 0x2A2E38, light: 0xE6DCCB))
-    static let wpGlow = Color(uiColor: .dynamic(dark: 0xE8701F, light: 0xF6BD58))
 
     static func beast(_ beast: Beast) -> Color { Color(hex: beast.colorHex) }
 }
@@ -225,14 +224,97 @@ struct Wordmark: View {
     }
 }
 
-/// The page background: a warm glow behind the stadium.
-struct Backdrop: View {
+/// The app icon inside the app, with the same rounded corners as on the home screen.
+struct AppLogo: View {
+    var size: CGFloat = 44
+    var glow = false
+
     var body: some View {
-        ZStack {
-            Color.wpBackground
-            RadialGradient(colors: [Color.wpGlow.opacity(0.16), .clear], center: .top, startRadius: 10, endRadius: 520)
-            RadialGradient(colors: [Color.gold.opacity(0.08), .clear], center: .bottomTrailing, startRadius: 10, endRadius: 420)
-        }
-        .ignoresSafeArea()
+        Image("AppLogo")
+            .resizable()
+            .interpolation(.high)
+            .aspectRatio(1, contentMode: .fit)
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: size * 0.2237, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: size * 0.2237, style: .continuous).strokeBorder(Color.white.opacity(0.14), lineWidth: max(0.5, size / 120)))
+            .shadow(color: glow ? Color.ember.opacity(0.45) : .black.opacity(0.25), radius: glow ? size * 0.18 : size * 0.06, y: glow ? 0 : size * 0.03)
+            .accessibilityLabel("WarPawns")
     }
 }
+
+/// A stadium at night behind the arena: spotlights in the arena colour and a cool counter light,
+/// bulbs along the stands and a crowd in silhouette. Drawn once, nothing animates.
+struct ArenaBackdrop: View {
+    var accent: Color = .ember
+    /// 0 is a quiet page, 1 is a full stadium.
+    var intensity: Double = 1
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        Canvas { context, size in
+            let dark = scheme == .dark
+            let w = size.width, h = size.height
+            let rect = CGRect(origin: .zero, size: size)
+            context.fill(Path(rect), with: .linearGradient(
+                Gradient(colors: dark ? [Color(hex: 0x0D1018), Color(hex: 0x14110F), Color(hex: 0x0B0C10)] : [Color(hex: 0xEDE6DA), Color(hex: 0xF6F1E8), Color(hex: 0xE9E1D3)]),
+                startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
+            let k = intensity
+
+            // Two spotlights: cool from the left, the arena colour from the right.
+            func cone(from top: CGPoint, to bottom: CGPoint, spread: CGFloat, color: Color, alpha: Double) {
+                var p = Path()
+                p.move(to: CGPoint(x: top.x - 8, y: top.y))
+                p.addLine(to: CGPoint(x: top.x + 8, y: top.y))
+                p.addLine(to: CGPoint(x: bottom.x + spread, y: bottom.y))
+                p.addLine(to: CGPoint(x: bottom.x - spread, y: bottom.y))
+                p.closeSubpath()
+                context.fill(p, with: .linearGradient(Gradient(colors: [color.opacity(alpha), .clear]), startPoint: top, endPoint: bottom))
+            }
+            let coneAlpha = (dark ? 0.22 : 0.16) * k
+            cone(from: CGPoint(x: w * 0.12, y: -10), to: CGPoint(x: w * 0.42, y: h * 0.62), spread: w * 0.22, color: Color(hex: 0x55C9F0), alpha: coneAlpha)
+            cone(from: CGPoint(x: w * 0.88, y: -10), to: CGPoint(x: w * 0.58, y: h * 0.62), spread: w * 0.22, color: accent, alpha: coneAlpha * 1.2)
+            cone(from: CGPoint(x: w * 0.5, y: -10), to: CGPoint(x: w * 0.5, y: h * 0.5), spread: w * 0.12, color: .white, alpha: coneAlpha * 0.35)
+
+            // Bulbs along the top of the stands, soft and out of focus.
+            let bulbY = h * 0.07
+            for i in 0..<9 {
+                let x = w * (0.06 + Double(i) * 0.11)
+                let r: CGFloat = i % 3 == 1 ? 9 : 6
+                let warm = Double(i) / 8
+                let tint = dark ? Color(hex: warm > 0.5 ? 0xFFC88A : 0xBFE6FF) : Color(hex: warm > 0.5 ? 0xE6A55A : 0x7FB7D6)
+                context.fill(Path(ellipseIn: CGRect(x: x - r * 2.2, y: bulbY - r * 2.2, width: r * 4.4, height: r * 4.4)),
+                             with: .radialGradient(Gradient(colors: [tint.opacity(0.35 * k), .clear]), center: CGPoint(x: x, y: bulbY), startRadius: 0, endRadius: r * 2.2))
+                context.fill(Path(ellipseIn: CGRect(x: x - r / 2, y: bulbY - r / 2, width: r, height: r)), with: .color(tint.opacity(0.8 * k)))
+            }
+
+            // The crowd: rows of heads and shoulders, soft and out of focus, darker towards the front.
+            var crowdLayer = context
+            crowdLayer.addFilter(.blur(radius: 2.5))
+            var rng = SeededRandom(seed: 0xC40D)
+            for row in 0..<3 {
+                let baseY = h * (0.15 + Double(row) * 0.045)
+                let step: CGFloat = 13 + CGFloat(row) * 3
+                var x: CGFloat = -step * CGFloat(rng.unit())
+                var crowd = Path()
+                while x < w + step {
+                    let head = step * 0.32
+                    let lift = CGFloat(rng.unit()) * 4
+                    crowd.addEllipse(in: CGRect(x: x - head, y: baseY - head * 2.6 - lift, width: head * 2, height: head * 2))
+                    crowd.addRoundedRect(in: CGRect(x: x - step * 0.48, y: baseY - head * 0.9 - lift, width: step * 0.96, height: step), cornerSize: CGSize(width: head, height: head))
+                    x += step
+                }
+                let shade = dark ? Color.black.opacity(0.14 + Double(row) * 0.07) : Color(hex: 0x6B5E4E).opacity(0.05 + Double(row) * 0.025)
+                crowdLayer.fill(crowd, with: .color(shade.opacity(k)))
+            }
+
+            // A warm pool where the stadium sits, and a vignette at the edges.
+            context.fill(Path(rect), with: .radialGradient(Gradient(colors: [accent.opacity((dark ? 0.14 : 0.08) * k), .clear]),
+                                                         center: CGPoint(x: w / 2, y: h * 0.42), startRadius: 0, endRadius: max(w, h) * 0.55))
+            context.fill(Path(rect), with: .radialGradient(Gradient(colors: [.clear, .black.opacity(dark ? 0.45 : 0.1)]),
+                                                         center: CGPoint(x: w / 2, y: h * 0.45), startRadius: min(w, h) * 0.45, endRadius: max(w, h) * 0.8))
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+}
+

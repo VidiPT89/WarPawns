@@ -9,7 +9,7 @@ struct CollectionView: View {
 
     var body: some View {
         ZStack {
-            Backdrop()
+            ArenaBackdrop(intensity: 0.35)
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     ScreenHeader(title: model.t("collection"))
@@ -95,7 +95,7 @@ struct BeastSheet: View {
         let unlocked = beast.isUnlocked(wins: model.progress.wins)
         let stats = PawnBuild.preset(beast).stats
         ZStack {
-            Backdrop()
+            ArenaBackdrop(intensity: 0.35)
             ScrollView {
                 VStack(spacing: 18) {
                     HStack {

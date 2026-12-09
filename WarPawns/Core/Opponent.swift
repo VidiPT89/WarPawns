@@ -110,6 +110,13 @@ struct OpponentBrain {
             battle.raiseGuard(side)
         }
 
+        // A counter right after a guarded hit, when the foe is still close.
+        let counterChance: Double = level == .rookie ? 0.1 : (level == .rival ? 0.4 : 0.7)
+        if me.canCounter && distance < 0.6 && rng.unit() < counterChance {
+            battle.dash(side, toward: aim)
+            return
+        }
+
         // A dash to close in, or to get back from the rim.
         let dashChance: Double = level == .rookie ? 0.2 : (level == .rival ? 0.4 : 0.6)
         if me.canDash && me.spin > 0.3 {

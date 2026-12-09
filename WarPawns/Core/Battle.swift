@@ -111,6 +111,9 @@ enum Physics {
     /// Taking a hit inside the guard window charges the beast a little.
     static let guardCharge = 0.2
     static let summonCooldown = 8.0
+    /// After a guarded hit, a dash within this window is a counter: stronger, free and off cooldown.
+    static let counterWindow = 1.0
+    static let counterBoost = 1.6
     /// The most a steering finger can push, for the player and the rival alike.
     static let steerLimit = 0.9
 
@@ -142,6 +145,8 @@ struct Spinner {
     var guardTimer = 0.0
     var guardCooldown = 0.0
     var summonCooldown = 0.0
+    /// Open for a moment after a guarded hit: the next dash is a counter.
+    var counterTimer = 0.0
 
     init(build: PawnBuild, pos: Vec, direction: Double) {
         self.build = build
@@ -156,7 +161,8 @@ struct Spinner {
     var brokenOut: Bool { integrity <= 0 }
     var isOut: Bool { ringedOut || asleep || brokenOut }
     var guarding: Bool { guardTimer > 0 }
-    var canDash: Bool { dashCooldown <= 0 && !isOut && spin > Physics.dashCost }
+    var canCounter: Bool { counterTimer > 0 && !isOut }
+    var canDash: Bool { canCounter || (dashCooldown <= 0 && !isOut && spin > Physics.dashCost) }
     var canGuard: Bool { guardCooldown <= 0 && !isOut }
     var canSummon: Bool { meter >= 1 && summonCooldown <= 0 && !isOut }
 
@@ -190,6 +196,7 @@ enum BattleEvent: Equatable {
     case dash(side: Side)
     case guardUp(side: Side)
     case blocked(side: Side)
+    case counter(side: Side)
     case roundOver(RoundResult)
 }
 
@@ -288,6 +295,7 @@ struct Battle {
         p.guardCooldown = max(0, p.guardCooldown - dt)
         p.guardTimer = max(0, p.guardTimer - dt)
         p.summonCooldown = max(0, p.summonCooldown - dt)
+        p.counterTimer = max(0, p.counterTimer - dt)
 
         // The bowl and the sideways drift of a spinning top.
         p.vel += p.pos * (-Physics.bowl * dt)
@@ -396,11 +404,13 @@ struct Battle {
         if a.guarding {
             lossA *= Physics.guardKeeps; damageA *= Physics.guardKeeps; a.vel = a.vel * 0.6
             a.meter = min(1, a.meter + Physics.guardCharge)
+            a.counterTimer = Physics.counterWindow
             events.append(.blocked(side: .player))
         }
         if b.guarding {
             lossB *= Physics.guardKeeps; damageB *= Physics.guardKeeps; b.vel = b.vel * 0.6
             b.meter = min(1, b.meter + Physics.guardCharge)
+            b.counterTimer = Physics.counterWindow
             events.append(.blocked(side: .rival))
         }
         a.spin -= min(Physics.maxSpinPerHit, lossA)
@@ -456,11 +466,14 @@ struct Battle {
         var p = self[side]
         guard p.canDash, result == nil else { return false }
         let d = (direction ?? .zero).normalized
-        p.vel += (d == .zero ? p.heading : d) * Physics.dashSpeed
-        p.spin -= Physics.dashCost
+        let counter = p.canCounter
+        p.vel += (d == .zero ? p.heading : d) * (Physics.dashSpeed * (counter ? Physics.counterBoost : 1))
+        if !counter { p.spin -= Physics.dashCost }
         p.dashCooldown = Physics.dashCooldown
+        p.counterTimer = 0
         self[side] = p
         events.append(.dash(side: side))
+        if counter { events.append(.counter(side: side)) }
         return true
     }
 
@@ -583,6 +596,8 @@ struct Match {
     var bursts = 0
     /// The player's perfect launches in this match.
     var perfects = 0
+    /// The player's counter dashes in this match.
+    var counters = 0
 
     init(player: PawnBuild, difficulty: Difficulty, wins: Int, seed: UInt64, arena: Arena = .emberColiseum) {
         self.player = player

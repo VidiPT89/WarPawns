@@ -189,6 +189,14 @@ final class ArenaDirector {
             }
         case .blocked(let side):
             callout("blocked", over: side, color: 0xE4B15A)
+        case .counter(let side):
+            let p = battle[side]
+            callout("counter", over: side, color: side == .player ? 0xE66A24 : 0xB9C6D6)
+            shocks.append(Shock(pos: p.pos, age: 0, color: 0xE66A24, strength: 1.1))
+            for k in 0..<14 {
+                let a = atan2(-p.vel.y, -p.vel.x) + Double(k - 7) * 0.09
+                sparks.append(Spark(pos: p.pos, vel: Vec(x: cos(a), y: sin(a)) * Double.random(in: 0.6...1.3), life: 0.4, color: k % 2 == 0 ? 0xFFC04A : p.build.core.colorHex))
+            }
         case .guardUp:
             break
         case .roundOver(let result):

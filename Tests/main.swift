@@ -748,4 +748,64 @@ _ = perfectProfile.apply(MatchReport(match: perfectMatch, battleID: "pf", mode: 
 check(perfectProfile.perfectLaunches == 2 && Progress.decode(perfectProfile.encoded()).perfectLaunches == 2, "Perfect launches are counted in the profile and saved")
 check(Copy.table["perfect"] != nil && Copy.table["smash"] != nil && Copy.table["blocked"] != nil, "Callouts have words in both languages")
 
+// MARK: Counter dash
+var counterBattle = Battle(player: lion, rival: PawnBuild.preset(.stoneRam))
+counterBattle.autoSummon = [false, false]
+counterBattle.launch(.player, power: 0.8, angle: 0); counterBattle.launch(.rival, power: 0.8, angle: 0)
+check(!counterBattle[.player].canCounter, "No counter before a guarded hit")
+counterBattle[.player].counterTimer = Physics.counterWindow
+counterBattle[.player].dashCooldown = Physics.dashCooldown
+let spinBeforeCounter = counterBattle[.player].spin
+let velBeforeCounter = counterBattle[.player].vel
+check(counterBattle[.player].canDash, "A counter ignores the dash cooldown")
+check(counterBattle.dash(.player, toward: Vec(x: 1, y: 0)), "The counter dash goes off")
+check(counterBattle[.player].spin == spinBeforeCounter, "A counter costs no spin")
+check(abs((counterBattle[.player].vel - velBeforeCounter).length - Physics.dashSpeed * Physics.counterBoost) < 1e-9, "A counter is stronger than a dash")
+check(counterBattle[.player].counterTimer == 0 && !counterBattle[.player].canDash, "A counter is used once and then the cooldown applies")
+let counterEvents = counterBattle.drainEvents()
+check(counterEvents.contains(.counter(side: .player)) && counterEvents.contains(.dash(side: .player)), "A counter reports itself")
+var plainDash = Battle(player: lion, rival: lion)
+plainDash.launch(.player, power: 0.8, angle: 0); plainDash.launch(.rival, power: 0.8, angle: 0)
+let plainSpin = plainDash[.player].spin
+_ = plainDash.dash(.player)
+check(abs(plainDash[.player].spin - (plainSpin - Physics.dashCost)) < 1e-9 && !plainDash.drainEvents().contains(.counter(side: .player)), "A normal dash still costs spin and is no counter")
+var windowBattle = Battle(player: lion, rival: lion)
+windowBattle.launch(.player, power: 0.8, angle: 0); windowBattle.launch(.rival, power: 0.8, angle: 0)
+windowBattle[.player].counterTimer = 0.05
+for _ in 0..<6 { windowBattle.step() }
+check(!windowBattle[.player].canCounter, "The counter window closes")
+// A guarded clash opens the window for the guard, not for the attacker.
+var guardedClash = Battle(player: lion, rival: lion)
+guardedClash.autoSummon = [false, false]
+guardedClash[.player].pos = Vec(x: 0, y: 0.07); guardedClash[.player].spin = 1
+guardedClash[.rival].pos = Vec(x: 0, y: -0.07); guardedClash[.rival].spin = 1
+guardedClash[.player].vel = Vec(x: 0, y: -0.8); guardedClash[.rival].vel = Vec(x: 0, y: 0.8)
+_ = guardedClash.raiseGuard(.player)
+var sawBlock = false
+for _ in 0..<20 where !sawBlock { guardedClash.step(); sawBlock = guardedClash.drainEvents().contains(.blocked(side: .player)) }
+check(sawBlock && guardedClash[.player].canCounter && !guardedClash[.rival].canCounter, "A guarded hit opens the counter for the guard only")
+var counteredByAI = 0
+for seed in 0..<60 {
+    var b = Battle(player: lion, rival: PawnBuild.preset(Beast.allCases[seed % 8]))
+    b.autoSummon = [false, false]
+    b.launch(.player, power: 0.9, angle: 0.05); b.launch(.rival, power: 0.9, angle: -0.05)
+    var brain = OpponentBrain(style: .rated(.champion), seed: UInt64(seed))
+    var steps = 0
+    while !b.isOver && steps < 3000 { brain.think(&b); b.step(); steps += 1
+        if b.drainEvents().contains(.counter(side: .rival)) { counteredByAI += 1 } }
+}
+check(counteredByAI > 0, "A champion rival uses the counter")
+var counterProfile = Progress()
+var counterMatch = finished(.player)
+counterMatch.counters = 1
+let counterReward = counterProfile.apply(MatchReport(match: counterMatch, battleID: "ctr", mode: .quick), match: counterMatch)
+check(counterProfile.counters == 1 && counterReward.newAchievements.contains(.counterStrike) && Progress.decode(counterProfile.encoded()).counters == 1, "Counters are counted, saved and unlock Quick Reply")
+
+for (key, pair) in Copy.table {
+    let marks = ["%d", "%@", "%.1f"]
+    for mark in marks {
+        check(pair.pt.components(separatedBy: mark).count == pair.en.components(separatedBy: mark).count, "\(key) has the same \(mark) placeholders in both languages")
+    }
+}
+
 print("All \(checks) checks passed.")

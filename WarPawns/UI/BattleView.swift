@@ -12,7 +12,7 @@ enum BattleKind: Equatable {
 /// In training the rival is an idle dummy, rounds loop and nothing is recorded.
 struct BattleView: View {
     enum Phase: Equatable {
-        case pick, countdown(Int), ripcord, fight, banner(RoundResult), result
+        case pick, intro, countdown(Int), ripcord, fight, banner(RoundResult), result
     }
 
     var kind: BattleKind = .quick
@@ -55,7 +55,7 @@ struct BattleView: View {
 
     var body: some View {
         ZStack {
-            Backdrop()
+            ArenaBackdrop(accent: Color(hex: arena.accentHex), intensity: phase == .pick || phase == .result ? 0.45 : 1)
             switch phase {
             case .pick:
                 pickScreen
@@ -98,7 +98,7 @@ struct BattleView: View {
 
     private var isLive: Bool {
         switch phase {
-        case .ripcord, .fight, .countdown: return true
+        case .intro, .ripcord, .fight, .countdown: return true
         default: return false
         }
     }
@@ -484,8 +484,16 @@ struct BattleView: View {
 
     /// 3, 2, 1, then the launcher opens with a flash.
     private func runCountdown(token: Int) {
-        phase = .countdown(3)
+        let intro = !training && (match?.rounds.isEmpty ?? false)
+        phase = intro ? .intro : .countdown(3)
         Task { @MainActor in
+            if intro {
+                model.play(.launch)
+                repeat {
+                    try? await Task.sleep(for: .seconds(reduceMotion ? 1.0 : 1.6))
+                } while paused && token == roundToken
+                guard token == roundToken else { return }
+            }
             for n in [3, 2, 1] {
                 phase = .countdown(n)
                 model.play(.tap)
@@ -553,6 +561,12 @@ struct BattleView: View {
             case .guardUp(let side):
                 model.play(.tap)
                 if side == .player && training && tutorialStep == 3 { tutorialStep = 4 }
+            case .counter(let side):
+                if side == .player {
+                    model.buzz(.smash)
+                    model.play(.smash)
+                    match?.counters += 1
+                }
             case .blocked(let side):
                 model.buzz(.select)
                 if side == .player { blocks += 1 }
@@ -640,6 +654,10 @@ struct BattleView: View {
                             countdownBadge("\(n)").id(n).transition(.scale(scale: 1.6).combined(with: .opacity))
                         }
                         if goFlash { countdownBadge(model.t("go")).transition(.scale(scale: 0.6).combined(with: .opacity)) }
+                        if phase == .intro, let match {
+                            versusCard(match, side: side)
+                                .transition(.opacity.combined(with: .scale(scale: 1.1)))
+                        }
                         if case .banner(let result) = phase {
                             banner(result)
                                 .transition(.scale(scale: 0.8).combined(with: .opacity))
@@ -670,6 +688,59 @@ struct BattleView: View {
             .contentShape(Rectangle())
             .gesture(phase == .ripcord ? stadiumGesture(side: side) : nil)
         }
+    }
+
+    /// Before the first round: both pawns slide in from their sides with their names, and VS between them.
+    private func versusCard(_ match: Match, side: CGFloat) -> some View {
+        let pawn = side * 0.27
+        return ZStack {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(.ultraThinMaterial)
+                .environment(\.colorScheme, .dark)
+            HStack(spacing: 0) {
+                versusSide(match.player, title: model.t("you"), pawn: pawn, alignment: .leading)
+                    .transition(.move(edge: .leading))
+                Text("VS")
+                    .font(.rounded(40, .black))
+                    .foregroundStyle(LinearGradient(colors: [.amber, .ember], startPoint: .top, endPoint: .bottom))
+                    .shadow(color: Color.ember.opacity(0.6), radius: 10)
+                    .frame(width: side * 0.2)
+                versusSide(match.rival, title: Copy.name(match.difficulty, model.lang), pawn: pawn, alignment: .trailing)
+            }
+            .padding(.horizontal, 14)
+            .padding(.bottom, 26)
+        }
+        .frame(width: side * 0.94, height: side * 0.62)
+        .overlay(alignment: .bottom) {
+            Text(Copy.name(match.arena, model.lang).uppercased())
+                .font(.rounded(12, .heavy))
+                .tracking(2)
+                .foregroundStyle(Color(hex: match.arena.accentHex))
+                .padding(.bottom, 12)
+        }
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func versusSide(_ build: PawnBuild, title: String, pawn: CGFloat, alignment: HorizontalAlignment) -> some View {
+        VStack(spacing: 6) {
+            ZStack {
+                Circle().fill(RadialGradient(colors: [Color.beast(build.core).opacity(0.5), .clear], center: .center, startRadius: 4, endRadius: pawn * 0.7))
+                SpinningPawn(build: build, speed: alignment == .leading ? 12 : -12)
+                    .padding(pawn * 0.08)
+            }
+            .frame(width: pawn, height: pawn)
+            Text(title.uppercased())
+                .font(.rounded(11, .heavy))
+                .tracking(1)
+                .foregroundStyle(Color.white.opacity(0.7))
+            Text(Copy.name(build.core, model.lang))
+                .font(.rounded(17, .bold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity)
     }
 
     private func countdownBadge(_ text: String) -> some View {
@@ -713,7 +784,7 @@ struct BattleView: View {
                 tutorialCard
             }
             switch phase {
-            case .ripcord, .countdown:
+            case .ripcord, .countdown, .intro:
                 if model.launchButton || voiceOver {
                     PrimaryButton(title: model.t("launchNow"), icon: "arrow.up.circle.fill", enabled: phase == .ripcord && !paused) {
                         launch(power: 0.85, angle: 0)
@@ -1204,8 +1275,9 @@ struct ActionBar: View {
         TimelineView(.animation(paused: !enabled)) { _ in
             let me = director.battle[.player]
             HStack(spacing: 14) {
-                button(Copy.text("dash", lang), icon: "bolt.fill",
-                       fill: 1 - me.dashCooldown / Physics.dashCooldown, ready: me.canDash, action: dash)
+                button(Copy.text(me.canCounter ? "counter" : "dash", lang), icon: "bolt.fill",
+                       fill: me.canCounter ? me.counterTimer / Physics.counterWindow : 1 - me.dashCooldown / Physics.dashCooldown,
+                       ready: me.canDash, highlight: me.canCounter, action: dash)
                 button(Copy.text("guard", lang), icon: "shield.fill",
                        fill: me.guarding ? 1 : 1 - me.guardCooldown / Physics.guardCooldown, ready: me.canGuard, action: guardAction)
                 button(Copy.text("summon", lang), icon: "sparkles",

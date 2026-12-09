@@ -21,9 +21,10 @@ struct ProfileView: View {
             ("tournamentsWon", "crown.fill", p.tournamentsWon),
             ("dailyWins", "calendar", p.dailyWins),
             ("perfectLaunches", "star.circle.fill", p.perfectLaunches),
+            ("counters", "arrow.uturn.forward.circle.fill", p.counters),
         ]
         ZStack {
-            Backdrop()
+            ArenaBackdrop(intensity: 0.35)
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     ScreenHeader(title: model.t("profile"))

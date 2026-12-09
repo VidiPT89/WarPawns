@@ -2,7 +2,7 @@ import Foundation
 
 /// Achievements with stable ids and real conditions.
 enum Achievement: String, CaseIterable, Codable, Identifiable {
-    case firstWin, firstSummon, fourBeasts, timedGuard, allArenas, campaign, tournament, dailyStreak
+    case firstWin, firstSummon, fourBeasts, timedGuard, allArenas, campaign, tournament, dailyStreak, counterStrike
 
     var id: String { rawValue }
 
@@ -16,6 +16,7 @@ enum Achievement: String, CaseIterable, Codable, Identifiable {
         case .campaign: return "flag.checkered"
         case .tournament: return "crown.fill"
         case .dailyStreak: return "calendar"
+        case .counterStrike: return "arrow.uturn.forward.circle.fill"
         }
     }
 }

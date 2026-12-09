@@ -8,7 +8,7 @@ struct ForgeView: View {
 
     var body: some View {
         ZStack {
-            Backdrop()
+            ArenaBackdrop(intensity: 0.35)
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     ScreenHeader(title: model.t("forge"))

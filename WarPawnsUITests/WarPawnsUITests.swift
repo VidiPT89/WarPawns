@@ -38,7 +38,7 @@ final class WarPawnsUITests: XCTestCase {
         start.tap()
         let stadium = element("battle.stadium")
         XCTAssertTrue(stadium.waitForExistence(timeout: 5))
-        sleep(2) // the 3-2-1 countdown
+        sleep(4) // the VS card, then the 3-2-1 countdown
         let from = stadium.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
         let to = stadium.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 1.35))
         from.press(forDuration: 0.1, thenDragTo: to)
@@ -83,6 +83,13 @@ final class WarPawnsUITests: XCTestCase {
         XCTAssertTrue(element("battle.start").exists)
         element("battle.close").tap()
         XCTAssertTrue(element("home.battle").waitForExistence(timeout: 5))
+    }
+
+    func testPlayerBarOpensProfile() {
+        let bar = element("home.playerBar")
+        XCTAssertTrue(bar.waitForExistence(timeout: 5))
+        bar.tap()
+        XCTAssertTrue(app.staticTexts["Profile"].waitForExistence(timeout: 5))
     }
 
     func testProfileShowsLevelOne() {

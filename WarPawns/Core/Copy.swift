@@ -100,7 +100,7 @@ enum Copy {
         "tipLaunch": ("1. Puxa o cordão para baixo e larga.", "1. Pull the ripcord down and release."),
         "tipSteer": ("2. Arrasta no estádio para guiar o peão.", "2. Drag on the stadium to steer your pawn."),
         "tipDash": ("3. Toca em Investida para um arranque curto. Gasta rotação.", "3. Tap Dash for a short burst. It costs spin."),
-        "tipGuard": ("4. Toca em Defender mesmo antes do choque.", "4. Tap Guard just before a hit lands."),
+        "tipGuard": ("4. Toca em Defender mesmo antes do choque. Logo a seguir, a Investida vira Contra-golpe.", "4. Tap Guard just before a hit lands. Right after, Dash turns into Counter."),
         "tipSummon": ("5. Choca até a barra encher e toca em Invocar.", "5. Clash until the bar fills, then tap Summon."),
         "tipDone": ("Pronto para o estádio a sério.", "Ready for the real stadium."),
         "arenaTraining": ("Estádio de treino", "Training Bowl"),
@@ -208,6 +208,13 @@ enum Copy {
         "achd_dailyStreak": ("Vence o desafio diário três dias seguidos.", "Win the daily challenge three days in a row."),
         "daily": ("Desafio diário", "Daily Challenge"),
         "perfect": ("Perfeito!", "Perfect!"),
+        "counter": ("Contra-golpe!", "Counter!"),
+        "play": ("Jogar", "Play"),
+        "arsenal": ("Arsenal", "Arsenal"),
+        "new": ("Novo", "New"),
+        "ach_counterStrike": ("Resposta pronta", "Quick Reply"),
+        "achd_counterStrike": ("Defende um choque e responde logo com um contra-golpe.", "Guard a hit and strike straight back with a counter."),
+        "counters": ("Contra-golpes", "Counters"),
         "perfectLaunches": ("Lançamentos perfeitos", "Perfect launches"),
         "smash": ("Esmagador!", "Smash!"),
         "blocked": ("Bloqueado!", "Blocked!"),
@@ -398,7 +405,7 @@ enum Copy {
         "tiebreak", "matchDraw", "draws", "drawReplay", "launchButton", "launchNow", "leftHanded", "newHere",
         "campaign", "tournament", "profile", "campaignTitle", "campaignIntro", "chapterLabel", "chapter0", "chapter1", "chapter2", "chapter3", "boss", "starsHint", "lockedEncounter", "campaignDone", "enc_c1e1", "enc_c1e2", "enc_c1b", "enc_c2e1", "enc_c2e2", "enc_c2b", "enc_c3e1", "enc_c3e2", "enc_c3b", "enc_c4e1", "enc_c4e2", "enc_c4b", "rule_c1e1", "rule_c1e2", "rule_c1b", "rule_c2e1", "rule_c2e2", "rule_c2b", "rule_c3e1", "rule_c3e2", "rule_c3b", "rule_c4e1", "rule_c4e2", "rule_c4b", "tournamentIntro", "quarterFinal", "semiFinal", "final", "nextBout", "startTournament", "newTournament", "abandon", "abandonConfirm", "youWonTournament", "knockedOut", "tournamentWinner", "tournamentPrize", "continue", "coins", "xp", "levelN", "levelUp", "newAchievement", "retry", "back", "xpToNext", "maxLevel", "spiritCoins", "achievements", "trails", "trailsHint", "equip", "equipped", "buy", "campaignStars", "tournamentsWon", "earnHint", "ach_firstWin", "achd_firstWin", "ach_firstSummon", "achd_firstSummon", "ach_fourBeasts", "achd_fourBeasts", "ach_timedGuard", "achd_timedGuard", "ach_allArenas", "achd_allArenas", "ach_campaign", "achd_campaign", "ach_tournament", "achd_tournament", "trail_beast", "trail_ember", "trail_frost", "trail_aurora", "trail_gold", "trail_shadow",
         "ach_dailyStreak", "achd_dailyStreak", "daily", "dailyIntro", "dailyDone", "dailyStreakN", "dailyBonus", "dailyWins",
-        "perfect", "smash", "blocked", "perfectHint", "perfectLaunches",
+        "perfect", "smash", "blocked", "perfectHint", "perfectLaunches", "counter", "ach_counterStrike", "achd_counterStrike", "counters", "play", "arsenal", "new",
     ]
 
     static let author = "Developed by David Arsénio Martins"

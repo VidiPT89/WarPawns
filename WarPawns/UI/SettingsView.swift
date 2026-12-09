@@ -14,7 +14,7 @@ struct SettingsView: View {
     var body: some View {
         @Bindable var model = model
         ZStack {
-            Backdrop()
+            ArenaBackdrop(intensity: 0.35)
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     HStack {
@@ -116,6 +116,8 @@ struct SettingsView: View {
                     }
 
                     VStack(spacing: 8) {
+                        AppLogo(size: 84)
+                            .padding(.bottom, 4)
                         Wordmark(size: 22)
                         Text(Copy.author)
                             .font(.rounded(14, .semibold))

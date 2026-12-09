@@ -1,24 +1,22 @@
 import SwiftUI
 
-/// The opening presentation: a pawn spins, the ember lion grows out of its centre,
-/// the name rises letter by letter and the credits follow. Then it leaves for the home.
+/// The opening presentation: stadium lights come up, the app icon lands with a flash and a shine,
+/// the tagline and the credits follow. Then it leaves for the home.
 struct SplashView: View {
     let finish: () -> Void
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var scheme
     @State private var start = Date()
     @State private var done = false
 
-    private let letters = Array("WARPAWNS")
-    private var duration: Double { reduceMotion ? 2.2 : 4.2 }
+    private var duration: Double { reduceMotion ? 2.2 : 3.6 }
 
     var body: some View {
         TimelineView(.animation) { timeline in
             let t = reduceMotion ? 10 : timeline.date.timeIntervalSince(start)
             content(t: t)
         }
-        .background(Backdrop())
+        .background(ArenaBackdrop(accent: Color.ember, intensity: 1))
         .task {
             try? await Task.sleep(for: .seconds(duration))
             leave()
@@ -33,6 +31,8 @@ struct SplashView: View {
 
     @ViewBuilder
     private func content(t: Double) -> some View {
+        let land = progress(t, from: 0.15, length: 0.55)
+        let overshoot = reduceMotion ? 1 : 1 + 0.12 * sin(min(1, land) * .pi)
         VStack(spacing: 0) {
             HStack {
                 Spacer()
@@ -46,37 +46,52 @@ struct SplashView: View {
 
             Spacer(minLength: 12)
 
-            stadium(t: t)
-                .frame(width: 250, height: 250)
-
-            HStack(spacing: -0.6) {
-                ForEach(Array(letters.enumerated()), id: \.offset) { index, letter in
-                    let p = progress(t, from: 0.3 + Double(index) * 0.125, length: 0.45)
-                    Text(String(letter))
-                        .font(.rounded(44, .black))
-                        .foregroundStyle(LinearGradient(colors: [.amber, .ember], startPoint: .top, endPoint: .bottom))
-                        .opacity(p)
-                        .offset(y: (1 - p) * 26)
-                }
+            ZStack {
+                // A ring of light that bursts as the icon lands.
+                let burst = progress(t, from: 0.55, length: 0.7)
+                Circle()
+                    .stroke(Color.amber.opacity(0.6 * (1 - burst)), lineWidth: 3)
+                    .frame(width: 230 + 160 * burst, height: 230 + 160 * burst)
+                    .opacity(reduceMotion ? 0 : (t > 0.55 ? 1 : 0))
+                Circle()
+                    .fill(RadialGradient(colors: [Color.ember.opacity(0.45), .clear], center: .center, startRadius: 20, endRadius: 200))
+                    .frame(width: 400, height: 400)
+                    .opacity(land)
+                AppLogo(size: 220, glow: true)
+                    .overlay(shine(t: t).clipShape(RoundedRectangle(cornerRadius: 220 * 0.2237, style: .continuous)))
+                    .scaleEffect((0.55 + 0.45 * land) * overshoot)
+                    .opacity(land)
             }
-            .padding(.top, 28)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("WarPawns")
+            .frame(height: 330)
 
             Text(model.t("tagline"))
-                .font(.rounded(17, .medium))
-                .foregroundStyle(Color.wpText.opacity(0.85))
-                .padding(.top, 10)
-                .opacity(progress(t, from: 1.2, length: 0.5))
+                .font(.rounded(18, .semibold))
+                .foregroundStyle(Color.wpText.opacity(0.9))
+                .padding(.top, 18)
+                .opacity(progress(t, from: 0.9, length: 0.5))
+                .offset(y: (1 - progress(t, from: 0.9, length: 0.5)) * 14)
 
             Spacer(minLength: 24)
 
             credits
-                .opacity(progress(t, from: 1.6, length: 0.6))
-                .offset(y: (1 - progress(t, from: 1.6, length: 0.6)) * 22)
+                .opacity(progress(t, from: 1.3, length: 0.6))
+                .offset(y: (1 - progress(t, from: 1.3, length: 0.6)) * 22)
                 .padding(.bottom, 28)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// A diagonal band of light that crosses the icon once.
+    private func shine(t: Double) -> some View {
+        let p = reduceMotion ? 2 : (t - 0.9) / 0.7
+        return GeometryReader { geo in
+            LinearGradient(colors: [.clear, .white.opacity(0.55), .clear], startPoint: .leading, endPoint: .trailing)
+                .frame(width: geo.size.width * 0.35)
+                .rotationEffect(.degrees(20))
+                .offset(x: -geo.size.width * 0.5 + CGFloat(p) * geo.size.width * 1.6)
+                .opacity(p > 0 && p < 1 ? 1 : 0)
+        }
+        .allowsHitTesting(false)
     }
 
     private var credits: some View {
@@ -95,49 +110,8 @@ struct SplashView: View {
         }
     }
 
-    /// The mini stadium with the pawn, and the lion growing from its centre between 1.1 s and 2.4 s.
-    private func stadium(t: Double) -> some View {
-        Canvas { context, size in
-            let dark = scheme == .dark
-            let center = CGPoint(x: size.width / 2, y: size.height / 2)
-            let geo = Art.StadiumGeometry(center: center, radius: size.width / 2)
-            Art.drawStadium(context, geo, dark: dark, pulse: beastScale(t) > 0 ? 0.5 : 0)
-            let build = PawnBuild.preset(.emberLion)
-            let spinUp = min(1, t / 0.8)
-            let angle = reduceMotion ? 0 : t * (4 + 18 * spinUp)
-            Art.drawPawn(context, at: center, radius: geo.pawnRadius * 3.1, build: build, angle: angle,
-                         spin: reduceMotion ? 0 : spinUp, dark: dark)
-
-            let s = beastScale(t)
-            if s > 0.01 {
-                var g = context
-                if !reduceMotion {
-                    // Shock ring as the beast breaks out.
-                    let ringP = min(1, max(0, (t - 1.1) / 0.6))
-                    let rr = geo.floor * CGFloat(0.2 + ringP * 0.9)
-                    g.stroke(Path(ellipseIn: CGRect(x: center.x - rr, y: center.y - rr * geo.squash, width: rr * 2, height: rr * 2 * geo.squash)),
-                             with: .color(Color.beast(.emberLion).opacity(0.7 * (1 - ringP))), lineWidth: 3)
-                }
-                g.opacity = min(1, s * 1.4)
-                Art.drawBeast(g, .emberLion, at: CGPoint(x: center.x, y: center.y - CGFloat(s) * 22), size: geo.floor * 1.25 * CGFloat(s), dark: dark)
-            }
-        }
-        .accessibilityHidden(true)
-    }
-
-    private func beastScale(_ t: Double) -> Double {
-        if reduceMotion { return 0.5 }
-        if t < 1.1 { return 0 }
-        if t < 1.7 { return easeOut((t - 1.1) / 0.6) }
-        if t < 2.4 { return 1 }
-        if t < 2.9 { return 1 - easeIn((t - 2.4) / 0.5) }
-        return 0
-    }
-
     private func progress(_ t: Double, from: Double, length: Double) -> Double {
-        easeOut(min(1, max(0, (t - from) / length)))
+        let x = min(1, max(0, (t - from) / length))
+        return 1 - pow(1 - x, 3)
     }
-
-    private func easeOut(_ x: Double) -> Double { 1 - pow(1 - x, 3) }
-    private func easeIn(_ x: Double) -> Double { x * x * x }
 }
