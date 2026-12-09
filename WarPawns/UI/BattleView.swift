@@ -25,6 +25,7 @@ struct BattleView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
     @State private var phase: Phase = .pick
     @State private var choice: PawnChoice = .preset(.emberLion)
@@ -415,6 +416,7 @@ struct BattleView: View {
         guard let match else { return }
         var battle = Battle(player: match.player, rival: match.rival, arena: match.arena, reduceMotion: reduceMotion)
         battle.autoSummon = [false, false]
+        if !training { battle.timeLimit = match.nextRoundTime }
         let brain = OpponentBrain(style: training ? .passive : .rated(match.difficulty), seed: match.seed &+ UInt64(match.rounds.count))
         if let director {
             director.reset(battle)
@@ -428,9 +430,13 @@ struct BattleView: View {
             DispatchQueue.main.async { handle(events) }
         }
         pull = .zero
-        arenaStatus = "\(model.t("round")) \(match.rounds.count + 1)"
+        arenaStatus = roundTitle(match)
         roundToken += 1
         runCountdown(token: roundToken)
+    }
+
+    private func roundTitle(_ match: Match) -> String {
+        match.isTiebreak && !training ? model.t("tiebreak") : "\(model.t("round")) \(match.rounds.count + 1)"
     }
 
     /// 3, 2, 1, then the launcher opens with a flash.
@@ -543,14 +549,8 @@ struct BattleView: View {
         phase = .result
     }
 
+    /// A rematch, or another try at an encounter, with a fresh seed.
     private func again() {
-        model.play(.tap)
-        seed = UInt64.random(in: 1...UInt64.max)
-        difficulty = Difficulty.suggested(wins: model.progress.wins)
-        startMatch()
-    }
-
-    private func retry() {
         model.play(.tap)
         seed = UInt64.random(in: 1...UInt64.max)
         startMatch()
@@ -600,6 +600,9 @@ struct BattleView: View {
                     .accessibilityIdentifier("battle.stadium")
                     .accessibilityValue(arenaStatus)
                     .accessibilityAddTraits(.updatesFrequently)
+                    .accessibilityAction(named: Text(model.t("launchNow"))) {
+                        if phase == .ripcord && !paused { launch(power: 0.85, angle: 0) }
+                    }
 
                     HUD(director: director, match: match, lang: model.lang, training: training)
                         .frame(maxWidth: side)
@@ -633,7 +636,7 @@ struct BattleView: View {
             Spacer()
             VStack(spacing: 1) {
                 if let match {
-                    Text(training ? model.t("training") : "\(model.t("round")) \(match.rounds.count + (isLive ? 1 : 0))")
+                    Text(training ? model.t("training") : (isLive && match.isTiebreak ? model.t("tiebreak") : "\(model.t("round")) \(match.rounds.count + (isLive ? 1 : 0))"))
                         .font(.rounded(16, .bold))
                         .foregroundStyle(Color.wpText)
                         .contentTransition(.numericText())
@@ -657,7 +660,12 @@ struct BattleView: View {
             }
             switch phase {
             case .ripcord, .countdown:
-                if !model.progress.hasLaunched || pulling {
+                if model.launchButton || voiceOver {
+                    PrimaryButton(title: model.t("launchNow"), icon: "arrow.up.circle.fill", enabled: phase == .ripcord && !paused) {
+                        launch(power: 0.85, angle: 0)
+                    }
+                    .accessibilityIdentifier("battle.launch")
+                } else if !model.progress.hasLaunched || pulling {
                     Text(pulling ? (power >= Physics.minimumLaunch ? model.t("readyLaunch") : model.t("weakLaunch")) : model.t("launchHint"))
                         .font(.rounded(15, .semibold))
                         .foregroundStyle(pulling && power >= Physics.minimumLaunch ? Color.ember : Color.wpMuted)
@@ -672,7 +680,7 @@ struct BattleView: View {
                 }
             case .fight, .banner:
                 if let director {
-                    ActionBar(director: director, lang: model.lang, enabled: phase == .fight && !paused,
+                    ActionBar(director: director, lang: model.lang, enabled: phase == .fight && !paused, leftHanded: model.leftHanded,
                               dash: { playerDash() }, guardAction: { playerGuard() }, summon: { playerSummon() })
                 }
             default:
@@ -864,6 +872,7 @@ struct BattleView: View {
 
     private var resultScreen: some View {
         let won = match?.winner == .player
+        let drawn = match?.isDrawn == true
         let winnerBuild = won ? (match?.player ?? model.selectedBuild) : (match?.rival ?? model.selectedBuild)
         return VStack(spacing: 18) {
             Spacer(minLength: 10)
@@ -875,7 +884,7 @@ struct BattleView: View {
             }
             .frame(height: 280)
 
-            Text(won ? model.t("youWin") : model.t("youLose"))
+            Text(won ? model.t("youWin") : drawn ? model.t("matchDraw") : model.t("youLose"))
                 .font(.rounded(30, .heavy))
                 .foregroundStyle(won ? Color.ember : Color.wpText)
                 .multilineTextAlignment(.center)
@@ -930,13 +939,18 @@ struct BattleView: View {
                             dismiss()
                         }
                     } else {
-                        PrimaryButton(title: model.t("retry"), icon: "arrow.clockwise") { retry() }
+                        PrimaryButton(title: model.t("retry"), icon: "arrow.clockwise") { again() }
                         SecondaryButton(title: model.t("back"), icon: "chevron.left") {
                             model.play(.tap)
                             dismiss()
                         }
                     }
                 case .tournament:
+                    if drawn {
+                        Text(model.t("drawReplay"))
+                            .font(.rounded(14, .medium))
+                            .foregroundStyle(Color.wpMuted)
+                    }
                     PrimaryButton(title: model.t("continue"), icon: "arrow.right") {
                         model.play(.tap)
                         dismiss()
@@ -1055,6 +1069,8 @@ struct ActionBar: View {
     let director: ArenaDirector
     let lang: Lang
     let enabled: Bool
+    /// Summon, the button pressed in a hurry, goes on the side of the thumb.
+    var leftHanded = false
     let dash: () -> Void
     let guardAction: () -> Void
     let summon: () -> Void
@@ -1071,6 +1087,7 @@ struct ActionBar: View {
                        fill: me.summonCooldown > 0 ? 1 - me.summonCooldown / Physics.summonCooldown : me.meter,
                        ready: me.canSummon, highlight: true, action: summon)
             }
+            .environment(\.layoutDirection, leftHanded ? .rightToLeft : .leftToRight)
         }
     }
 
@@ -1138,7 +1155,7 @@ struct HUD: View {
     }
 
     private func clock(_ time: Double) -> String {
-        let left = max(0, Int((Physics.roundTime - time).rounded(.up)))
+        let left = max(0, Int((director.battle.timeLimit - time).rounded(.up)))
         return String(format: "0:%02d", left)
     }
 

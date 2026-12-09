@@ -53,7 +53,11 @@ struct TournamentView: View {
         }
         .fullScreenCover(isPresented: $showBout) {
             if let boutKind {
-                BattleView(kind: boutKind, onFinish: { match in advance(playerWon: match.winner == .player) })
+                BattleView(kind: boutKind, onFinish: { match in
+                    // A drawn bout is replayed: the bracket only moves on a decision.
+                    guard let winner = match.winner else { return }
+                    advance(playerWon: winner == .player)
+                })
                     .environment(model)
             }
         }
@@ -64,10 +68,11 @@ struct TournamentView: View {
         guard let current = model.progress.tournament else { return }
         simulating = true
         Task.detached(priority: .userInitiated) {
-            var next = current
-            next.advance(playerWon: playerWon)
+            var advanced = current
+            advanced.advance(playerWon: playerWon)
+            let result = advanced
             await MainActor.run {
-                model.progress.tournament = next
+                model.progress.tournament = result
                 simulating = false
             }
         }

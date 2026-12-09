@@ -47,6 +47,13 @@ final class WarPawnsUITests: XCTestCase {
         XCTAssertTrue(element("action.sparkles").exists)
     }
 
+    func testNewcomerHintOpensTraining() {
+        let hint = element("home.newHere")
+        XCTAssertTrue(hint.waitForExistence(timeout: 5), "A clean store shows the Training hint")
+        hint.tap()
+        XCTAssertTrue(element("battle.start").waitForExistence(timeout: 5))
+    }
+
     func testBattleCanBeClosed() {
         element("home.battle").tap()
         XCTAssertTrue(element("battle.close").waitForExistence(timeout: 5))

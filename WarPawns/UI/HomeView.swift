@@ -23,11 +23,16 @@ struct HomeView: View {
                         if sizeClass == .regular {
                             HStack(alignment: .center, spacing: 28) {
                                 stadium.frame(maxWidth: .infinity)
-                                actions(columns: 2).frame(maxWidth: .infinity)
+                                VStack(spacing: 14) {
+                                    if !model.progress.hasLaunched { newHereCard }
+                                    actions(columns: 2)
+                                }
+                                .frame(maxWidth: .infinity)
                             }
                             .padding(.top, 40)
                         } else {
                             stadium
+                            if !model.progress.hasLaunched { newHereCard }
                             actions(columns: 1)
                         }
                     }
@@ -102,6 +107,33 @@ struct HomeView: View {
             .animation(Motion.snappy, value: model.lang)
         }
         .padding(.top, 4)
+    }
+
+    /// Shown until the first launch: points newcomers to Training without blocking anything.
+    private var newHereCard: some View {
+        Button {
+            model.play(.tap)
+            showTraining = true
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "lightbulb.fill")
+                    .foregroundStyle(Color.ember)
+                Text(model.t("newHere"))
+                    .font(.rounded(14, .semibold))
+                    .foregroundStyle(Color.wpText)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.rounded(13, .bold))
+                    .foregroundStyle(Color.wpMuted)
+            }
+            .padding(14)
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.wpCard))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.ember.opacity(0.5)))
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityIdentifier("home.newHere")
     }
 
     private var campaignDetail: String {

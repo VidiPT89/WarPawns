@@ -12,12 +12,13 @@
 - ✅ A ripcord launch after a 3-2-1 countdown: pull, aim, and release, with the pawn winding up under your finger
 - ✅ Real-time combat: drag on the stadium to steer, plus **Dash**, **Guard** and **Summon**, each with a visible cost and cooldown
 - ✅ Four finishes: Ring-out, Spin-out, Break-out (the pawn's integrity runs out and it comes apart) and Time
+- ✅ Fair draws: a drawn round counts for nobody, two in a row bring a shorter tiebreak, and a drawn tiebreak draws the match
 - ✅ A rival that plays by the same rules: it sees the same stadium and uses the same steering, dash, guard and summon, with three levels (Rookie, Rival, Champion)
 - ✅ Seven arenas with their own floor rules: Ember Coliseum (hot sectors), Glacial Ring (ice), Tempest Circuit (winds), Ancient Grove (roots), Neon Foundry (ramps and a springy rim), Celestial Rift (a timed star gate) and a neutral Training Bowl
 - ✅ Campaign, the Spirit Trials: four chapters of three encounters, each chapter ending in a boss with a readable rule card, and up to three stars per encounter
 - ✅ Eight-pawn knockout tournament with an arena per stage; the bouts you are not in are fought by the engine, not drawn at random, and the bracket is kept between launches
 - ✅ Profile with level and XP, Spirit Coins, seven achievements and a trail shop; trails are cosmetic only and never change the fight
-- ✅ Every reward is paid once per match, and training never pays out
+- ✅ Every reward is paid once per match (win, loss or draw), and training never pays out
 - ✅ Training mode with a step-by-step tutorial and an idle rival, no rewards
 - ✅ Pause at any time; the battle also pauses when the app leaves the foreground
 - ✅ Forge: energy ring, spirit core, forge disc and performance tip, with the pawn spinning as you build it
@@ -26,7 +27,7 @@
 - ✅ A short opening presentation, then straight into the arena
 - ✅ Runtime language switch: Português (PT-PT) and English, independent of the system language
 - ✅ Dark mode, Light mode and System mode
-- ✅ Control sensitivity and an optional aim line in Settings
+- ✅ Control sensitivity, an optional aim line, a launch button for anyone who cannot pull the cord, and left-handed action buttons in Settings
 - ✅ Colour identity taken from [ividi.dev](https://ividi.dev/): burnt orange, amber and near-black
 - ✅ Synthesised sound (no audio files) and haptic feedback, both optional
 - ✅ VoiceOver labels, Reduce Motion support, and layouts for iPhone and iPad
@@ -67,7 +68,7 @@ Select the `WarPawns` scheme and run with `⌘R`. For a physical device, set you
 
 From the home arena, open **Battle**, choose a pawn, an arena and a rival level, then pull the ripcord after the countdown. While the pawns spin, drag on the stadium to steer. **Dash** gives a short burst and costs spin, **Guard** softens the next hit for a moment, and **Summon** calls your beast out once the bar is full. The round is yours when the other pawn rings out, spins down or breaks apart. First to two rounds takes the match.
 
-**Campaign** leads you through twelve encounters, one after another. **Tournament** sets up an eight-pawn bracket and keeps it until you finish or leave. **Training** walks you through every control against an idle rival. **Collection** shows every beast you have woken. **Forge** builds a custom pawn and keeps it on the device. **Profile** shows your level, coins, records and achievements, and is where you buy and choose trails. **Settings** is where you choose Português (PT-PT) or English, Dark, Light or System appearance, control sensitivity, the aim line, sound and haptics.
+**Campaign** leads you through twelve encounters, one after another. **Tournament** sets up an eight-pawn bracket and keeps it until you finish or leave. **Training** walks you through every control against an idle rival. **Collection** shows every beast you have woken. **Forge** builds a custom pawn and keeps it on the device. **Profile** shows your level, coins, records and achievements, and is where you buy and choose trails. **Settings** is where you choose Português (PT-PT) or English, Dark, Light or System appearance, control sensitivity, the aim line, the launch button, left-handed buttons, sound and haptics.
 
 ## 🧪 Testing
 

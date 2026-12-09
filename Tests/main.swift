@@ -618,4 +618,40 @@ for seed in 0..<12 {
 for a in Achievement.allCases { check(Copy.table["ach_" + a.rawValue] != nil && Copy.table["achd_" + a.rawValue] != nil, "Achievement \(a.rawValue) has text") }
 for t in TrailStyle.allCases { check(Copy.table["trail_" + t.rawValue] != nil, "Trail \(t.rawValue) has a name") }
 
+// MARK: Draws and the tiebreak
+func drawRound() -> RoundResult { RoundResult(winner: nil, reason: .timeUp) }
+var dm = Match(player: .preset(.emberLion), rival: .preset(.stoneRam), difficulty: .rookie, seed: 2, arena: .training)
+dm.record(drawRound())
+check(!dm.isOver && !dm.isTiebreak && dm.nextRoundTime == Physics.roundTime, "One draw changes nothing")
+dm.record(drawRound())
+check(!dm.isOver && dm.isTiebreak && dm.nextRoundTime == Physics.tiebreakTime, "Two draws in a row bring the tiebreak")
+dm.record(drawRound())
+check(dm.isOver && dm.isDrawn && dm.winner == nil, "A drawn tiebreak draws the match")
+var leadDraw = Match(player: .preset(.emberLion), rival: .preset(.stoneRam), difficulty: .rookie, seed: 2, arena: .training)
+leadDraw.record(RoundResult(winner: .player, reason: .spinOut)); leadDraw.record(drawRound()); leadDraw.record(drawRound())
+check(leadDraw.winner == .player && !leadDraw.isDrawn, "A leadDraw after three rounds still wins")
+var sudden = Match(player: .preset(.emberLion), rival: .preset(.stoneRam), difficulty: .rookie, seed: 2, arena: .training)
+sudden.record(drawRound()); sudden.record(RoundResult(winner: .player, reason: .spinOut)); sudden.record(RoundResult(winner: .rival, reason: .spinOut))
+check(!sudden.isOver && !sudden.isTiebreak, "Level after three rounds goes to sudden death")
+sudden.record(drawRound()); sudden.record(drawRound())
+check(sudden.isTiebreak, "Draws in sudden death also bring the tiebreak")
+sudden.record(RoundResult(winner: .rival, reason: .ringOut))
+check(sudden.winner == .rival, "The tiebreak decides the match")
+var drawPay = Progress()
+drawPay.streak = 2
+let dr = drawPay.apply(MatchReport(match: dm, battleID: "d1", mode: .quick), match: dm)
+check(dr.coins == Economy.drawCoins && dr.xp == Economy.drawXP && drawPay.draws == 1 && drawPay.streak == 2 && drawPay.wins == 0 && drawPay.losses == 0, "A drawn match pays the draw reward and keeps the streak")
+check(drawPay.apply(MatchReport(match: dm, battleID: "d1", mode: .quick), match: dm).coins == 0, "A draw is paid once too")
+let drawCamp = drawPay.apply(MatchReport(match: dm, battleID: "d2", mode: .campaign("c1e1")), match: dm)
+check(drawCamp.stars == 0 && (drawPay.campaignStars["c1e1"] ?? 0) == 0, "A drawn encounter earns no star")
+var unfinished = Match(player: .preset(.emberLion), rival: .preset(.stoneRam), difficulty: .rookie, seed: 2, arena: .training)
+unfinished.record(drawRound())
+check(drawPay.apply(MatchReport(match: unfinished, battleID: "u", mode: .quick), match: unfinished).coins == 0, "An unfinished match pays nothing")
+var shortRound = Battle(player: lion, rival: lion)
+shortRound.timeLimit = Physics.tiebreakTime
+shortRound.launch(.player, power: 1, angle: 0); shortRound.launch(.rival, power: 1, angle: 0)
+shortRound.time = Physics.tiebreakTime
+shortRound.step()
+check(shortRound.isOver && shortRound.time < Physics.roundTime, "The tiebreak clock is shorter")
+
 print("All \(checks) checks passed.")

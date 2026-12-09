@@ -60,6 +60,7 @@ struct MatchReport: Equatable {
     var battleID: String
     var mode: PlayMode
     var winner: Side?
+    var drawn: Bool
     var playerBeast: Beast
     var arena: Arena
     var bursts: Int
@@ -75,6 +76,7 @@ struct MatchReport: Equatable {
         self.battleID = battleID
         self.mode = mode
         winner = match.winner
+        drawn = match.isDrawn
         playerBeast = match.player.core
         arena = match.arena
         bursts = match.bursts

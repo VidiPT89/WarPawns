@@ -12,6 +12,7 @@ struct ProfileView: View {
         let items: [(String, String, Int)] = [
             ("wins", "trophy.fill", p.wins),
             ("losses", "xmark.shield.fill", p.losses),
+            ("draws", "equal.circle.fill", p.draws),
             ("ringOuts", "circle.dashed", p.ringOuts),
             ("bursts", "sparkles", p.bursts),
             ("bestStreak", "flame.fill", p.bestStreak),

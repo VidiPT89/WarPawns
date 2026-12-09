@@ -52,6 +52,8 @@ enum Physics {
     static let pawnRadius = 0.09
     static let dt = 1.0 / 60.0
     static let roundTime = 36.0
+    /// The deciding round after two draws in a row is shorter.
+    static let tiebreakTime = 30.0
     static let launchSpeed = 1.55
     static let minimumLaunch = 0.18
     static let maxSpin = 1.25
@@ -198,6 +200,8 @@ struct Battle {
     /// Without a hand on the button, a full meter releases the beast by itself.
     var autoSummon: [Bool] = [true, true]
     let arena: Arena
+    /// Seconds before the round goes to the clock.
+    var timeLimit = Physics.roundTime
 
     /// The player's steering.
     var steer: Vec {
@@ -530,7 +534,7 @@ struct Battle {
             outcome = RoundResult(winner: .rival, reason: Battle.reason(a))
         } else if b.isOut {
             outcome = RoundResult(winner: .player, reason: Battle.reason(b))
-        } else if time >= Physics.roundTime - 1e-9 {
+        } else if time >= timeLimit - 1e-9 {
             outcome = RoundResult(winner: Battle.compare(a, b), reason: .timeUp)
         }
         if let outcome {
@@ -552,7 +556,9 @@ struct Battle {
     }
 }
 
-/// A match: first to two rounds, three rounds at most, with sudden death if still level.
+/// A match: first to two rounds; after three rounds the leader wins, otherwise sudden death.
+/// Drawn rounds count for nobody. Two draws in a row bring a shorter tiebreak round,
+/// and if that one is drawn too, the match is drawn.
 struct Match {
     let player: PawnBuild
     let rival: PawnBuild
@@ -585,9 +591,10 @@ struct Match {
     static func simulate(_ a: PawnBuild, _ b: PawnBuild, level: Difficulty, seed: UInt64, arena: Arena) -> Match {
         var match = Match(player: a, rival: b, difficulty: level, seed: seed, arena: arena)
         var safety = 0
-        while !match.isOver && safety < 9 {
+        while !match.isOver && safety < 12 {
             var battle = Battle(player: a, rival: b, arena: arena)
             battle.autoSummon = [false, false]
+            battle.timeLimit = match.nextRoundTime
             let round = UInt64(match.rounds.count)
             var left = OpponentBrain(style: .rated(level), side: .player, seed: seed &+ round &* 31)
             var right = OpponentBrain(style: .rated(level), side: .rival, seed: seed &+ round &* 37 &+ 5)
@@ -595,7 +602,7 @@ struct Match {
             battle.launch(.player, power: level.launchPower - 0.1 + rng.unit() * 0.15, angle: -0.2 + rng.unit() * 0.4)
             battle.launch(.rival, power: level.launchPower - 0.1 + rng.unit() * 0.15, angle: -0.2 + rng.unit() * 0.4)
             var steps = 0
-            while !battle.isOver && steps < Int(Physics.roundTime / Physics.dt) + 60 {
+            while !battle.isOver && steps < Int(battle.timeLimit / Physics.dt) + 60 {
                 left.think(&battle)
                 right.think(&battle)
                 battle.step()
@@ -632,7 +639,13 @@ struct Match {
         return nil
     }
 
-    var isOver: Bool { winner != nil }
+    /// Drawn rounds at the end of the list.
+    var trailingDraws: Int { rounds.reversed().prefix { $0.winner == nil }.count }
+    /// The next round is the tiebreak.
+    var isTiebreak: Bool { winner == nil && trailingDraws == 2 }
+    var nextRoundTime: Double { isTiebreak ? Physics.tiebreakTime : Physics.roundTime }
+    var isDrawn: Bool { winner == nil && trailingDraws >= 3 }
+    var isOver: Bool { winner != nil || isDrawn }
 
     mutating func record(_ result: RoundResult) {
         rounds.append(result)

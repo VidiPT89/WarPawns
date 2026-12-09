@@ -30,13 +30,9 @@ extension Color {
     // Two themes with the same hierarchy.
     static let wpBackground = Color(uiColor: .dynamic(dark: 0x0C0E13, light: 0xF6F1E7))
     static let wpCard = Color(uiColor: .dynamic(dark: 0x171A21, light: 0xFFFBF5))
-    static let wpCardRaised = Color(uiColor: .dynamic(dark: 0x1F232C, light: 0xFFFFFF))
     static let wpText = Color(uiColor: .dynamic(dark: 0xF4EFE6, light: 0x1C1714))
     static let wpMuted = Color(uiColor: .dynamic(dark: 0x9C978E, light: 0x6E655C))
     static let wpLine = Color(uiColor: .dynamic(dark: 0x2A2E38, light: 0xE6DCCB))
-    static let wpMetal = Color(uiColor: .dynamic(dark: 0x2B2F37, light: 0xD9D2C6))
-    static let wpMetalDeep = Color(uiColor: .dynamic(dark: 0x15171C, light: 0xB9B0A2))
-    static let wpFloor = Color(uiColor: .dynamic(dark: 0x1A1D24, light: 0xEDE6D9))
     static let wpGlow = Color(uiColor: .dynamic(dark: 0xE8701F, light: 0xF6BD58))
 
     static func beast(_ beast: Beast) -> Color { Color(hex: beast.colorHex) }

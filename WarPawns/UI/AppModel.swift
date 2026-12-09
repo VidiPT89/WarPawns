@@ -27,6 +27,8 @@ final class AppModel {
         static let save = "save"
         static let sensitivity = "sensitivity"
         static let aimGuide = "aimGuide"
+        static let launchButton = "launchButton"
+        static let leftHanded = "leftHanded"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -46,6 +48,10 @@ final class AppModel {
     var sensitivity: Double { didSet { defaults.set(sensitivity, forKey: Key.sensitivity) } }
     /// Shows the launch line while pulling the cord.
     var aimGuide: Bool { didSet { defaults.set(aimGuide, forKey: Key.aimGuide) } }
+    /// A button that launches at a good power, for anyone who cannot pull the cord.
+    var launchButton: Bool { didSet { defaults.set(launchButton, forKey: Key.launchButton) } }
+    /// Puts the action buttons in mirror order.
+    var leftHanded: Bool { didSet { defaults.set(leftHanded, forKey: Key.leftHanded) } }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -62,6 +68,8 @@ final class AppModel {
         progress = Progress.decode(defaults.data(forKey: Key.save))
         sensitivity = min(1, max(0.4, defaults.object(forKey: Key.sensitivity) as? Double ?? 1))
         aimGuide = defaults.object(forKey: Key.aimGuide) as? Bool ?? true
+        launchButton = defaults.bool(forKey: Key.launchButton)
+        leftHanded = defaults.bool(forKey: Key.leftHanded)
     }
 
     func t(_ key: String) -> String { Copy.text(key, lang) }
@@ -76,14 +84,6 @@ final class AppModel {
             for window in windowScene.windows {
                 window.overrideUserInterfaceStyle = style
             }
-        }
-    }
-
-    var preferredScheme: ColorScheme? {
-        switch appearance {
-        case .dark: return .dark
-        case .light: return .light
-        case .system: return nil
         }
     }
 

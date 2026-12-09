@@ -64,6 +64,10 @@ struct SettingsView: View {
                         }
                         Divider().overlay(Color.wpLine)
                         toggleRow(model.t("aimGuide"), icon: "scope", isOn: $model.aimGuide)
+                        Divider().overlay(Color.wpLine)
+                        toggleRow(model.t("launchButton"), icon: "arrow.up.circle", isOn: $model.launchButton)
+                        Divider().overlay(Color.wpLine)
+                        toggleRow(model.t("leftHanded"), icon: "hand.raised", isOn: $model.leftHanded)
                     }
 
                     Card {
@@ -143,8 +147,10 @@ struct SettingsView: View {
     }
 
     private var versionText: String {
-        let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
-        return "v\(v)"
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "—"
+        let build = info?["CFBundleVersion"] as? String ?? "—"
+        return "\(model.t("about")) · v\(version) (\(build))"
     }
 
     private func section<Content: View>(_ title: String, icon: String, @ViewBuilder content: () -> Content) -> some View {

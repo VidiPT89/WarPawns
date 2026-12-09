@@ -47,6 +47,19 @@ final class GameRulesTests: XCTestCase {
         XCTAssertTrue(progress.achievements.contains(.firstWin))
     }
 
+    func testDrawnMatchPaysTheDrawReward() {
+        var match = Match(player: .preset(.emberLion), rival: .preset(.stoneRam), difficulty: .rookie, seed: 1, arena: .training)
+        for _ in 0..<2 { match.record(RoundResult(winner: nil, reason: .timeUp)) }
+        XCTAssertTrue(match.isTiebreak)
+        XCTAssertEqual(match.nextRoundTime, Physics.tiebreakTime)
+        match.record(RoundResult(winner: nil, reason: .timeUp))
+        XCTAssertTrue(match.isDrawn)
+        var progress = Progress()
+        let reward = progress.apply(MatchReport(match: match, battleID: "draw", mode: .quick), match: match)
+        XCTAssertEqual(reward.coins, Economy.drawCoins)
+        XCTAssertEqual(progress.draws, 1)
+    }
+
     func testLevelCurve() {
         XCTAssertEqual(Economy.level(for: 0), 1)
         XCTAssertEqual(Economy.level(for: 150), 2)

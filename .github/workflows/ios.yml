@@ -14,3 +14,14 @@ jobs:
         run: ./scripts/test.sh
       - name: Build iOS application
         run: xcodebuild -project WarPawns.xcodeproj -scheme WarPawns -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+      - name: Run unit tests on a simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          devices = json.load(sys.stdin)['devices']
+          runtimes = sorted(k for k in devices if 'iOS' in k)
+          phones = [d['udid'] for k in reversed(runtimes) for d in devices[k] if d['name'].startswith('iPhone')]
+          print(phones[0] if phones else '')
+          ")
+          test -n "$UDID" || { echo "No iPhone simulator available"; exit 1; }
+          xcodebuild test -project WarPawns.xcodeproj -scheme WarPawns -destination "id=$UDID" -only-testing:WarPawnsTests

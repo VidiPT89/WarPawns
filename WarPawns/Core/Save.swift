@@ -4,6 +4,7 @@ import Foundation
 struct Progress: Codable, Equatable {
     var wins = 0
     var losses = 0
+    var draws = 0
     var ringOuts = 0
     var bursts = 0
     var streak = 0
@@ -29,7 +30,7 @@ struct Progress: Codable, Equatable {
     init() {}
 
     private enum CodingKeys: String, CodingKey {
-        case wins, losses, ringOuts, bursts, streak, bestStreak, forged, selected, hasLaunched
+        case wins, losses, draws, ringOuts, bursts, streak, bestStreak, forged, selected, hasLaunched
         case xp, coins, achievements, campaignStars, arenasWon, blocks, tournamentsWon, trail, ownedTrails, tournament, rewardedBattles
     }
 
@@ -38,6 +39,7 @@ struct Progress: Codable, Equatable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         wins = (try? c.decodeIfPresent(Int.self, forKey: .wins)) ?? 0
         losses = (try? c.decodeIfPresent(Int.self, forKey: .losses)) ?? 0
+        draws = (try? c.decodeIfPresent(Int.self, forKey: .draws)) ?? 0
         ringOuts = (try? c.decodeIfPresent(Int.self, forKey: .ringOuts)) ?? 0
         bursts = (try? c.decodeIfPresent(Int.self, forKey: .bursts)) ?? 0
         streak = (try? c.decodeIfPresent(Int.self, forKey: .streak)) ?? 0
@@ -84,7 +86,7 @@ struct Progress: Codable, Equatable {
         var reward = Reward()
         reward.levelBefore = level
         reward.levelAfter = level
-        guard !rewardedBattles.contains(report.battleID), report.winner != nil else { return reward }
+        guard !rewardedBattles.contains(report.battleID), report.winner != nil || report.drawn else { return reward }
         rewardedBattles.append(report.battleID)
         if rewardedBattles.count > 60 { rewardedBattles.removeFirst(rewardedBattles.count - 60) }
 
@@ -101,7 +103,9 @@ struct Progress: Codable, Equatable {
             reward.coins += Economy.lossCoins
             reward.xp += Economy.lossXP
         case nil:
-            break
+            draws += 1
+            reward.coins += Economy.drawCoins
+            reward.xp += Economy.drawXP
         }
 
         switch report.mode {
@@ -161,7 +165,7 @@ struct Progress: Codable, Equatable {
     func winsToGo(_ beast: Beast) -> Int { max(0, beast.unlockWins - wins) }
 
     var isEmpty: Bool {
-        wins == 0 && losses == 0 && ringOuts == 0 && bursts == 0 && streak == 0 && bestStreak == 0 && xp == 0 && coins == 0
+        wins == 0 && losses == 0 && draws == 0 && ringOuts == 0 && bursts == 0 && streak == 0 && bestStreak == 0 && xp == 0 && coins == 0
     }
 
     func build(for choice: PawnChoice) -> PawnBuild {
@@ -174,15 +178,19 @@ struct Progress: Codable, Equatable {
     /// Records a finished match and returns the beasts that woke because of it.
     @discardableResult
     mutating func record(match: Match) -> [Beast] {
-        guard let winner = match.winner else { return [] }
+        guard match.isOver else { return [] }
         let before = Set(unlocked)
-        if winner == .player {
+        switch match.winner {
+        case .player:
             wins += 1
             streak += 1
             bestStreak = max(bestStreak, streak)
-        } else {
+        case .rival:
             losses += 1
             streak = 0
+        case nil:
+            // A drawn match neither extends nor breaks the streak.
+            break
         }
         ringOuts += match.ringOuts
         bursts += match.bursts
