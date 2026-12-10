@@ -73,6 +73,24 @@ struct SettingsView: View {
                     Card {
                         VStack(spacing: 0) {
                             toggleRow(model.t("music"), icon: "music.note", isOn: $model.musicOn)
+                            if model.musicOn {
+                                HStack(spacing: 10) {
+                                    Image(systemName: "speaker.fill")
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(Color.wpMuted)
+                                    Slider(value: $model.musicLevel, in: 0...1, step: 0.05)
+                                        .tint(.ember)
+                                        .accessibilityLabel(model.t("musicVolume"))
+                                        .accessibilityValue("\(Int((model.musicLevel * 100).rounded()))%")
+                                        .accessibilityIdentifier("settings.musicVolume")
+                                    Image(systemName: "speaker.wave.3.fill")
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(Color.wpMuted)
+                                }
+                                .padding(.leading, 34)
+                                .padding(.bottom, 4)
+                                .transition(.opacity)
+                            }
                             Divider().overlay(Color.wpLine).padding(.vertical, 6)
                             toggleRow(model.t("sound"), icon: "speaker.wave.2.fill", isOn: $model.soundOn)
                             Divider().overlay(Color.wpLine).padding(.vertical, 6)
@@ -80,16 +98,30 @@ struct SettingsView: View {
                                 .disabled(!hasHaptics)
                                 .opacity(hasHaptics ? 1 : 0.5)
                         }
+                        .animation(Motion.snappy, value: model.musicOn)
                     }
 
-                    HStack(spacing: 10) {
-                        Image(systemName: "lock.shield.fill")
-                            .foregroundStyle(Color.ember)
-                        Text(model.t("privacy"))
-                            .font(.rounded(15, .medium))
-                            .foregroundStyle(Color.wpMuted)
+                    Link(destination: URL(string: "https://github.com/VidiPT89/WarPawns/blob/main/PRIVACY.md")!) {
+                        HStack(spacing: 10) {
+                            Image(systemName: "lock.shield.fill")
+                                .foregroundStyle(Color.ember)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(model.t("privacyPolicy"))
+                                    .font(.rounded(15, .semibold))
+                                    .foregroundStyle(Color.wpText)
+                                Text(model.t("privacy"))
+                                    .font(.rounded(13, .medium))
+                                    .foregroundStyle(Color.wpMuted)
+                            }
+                            Spacer()
+                            Image(systemName: "arrow.up.right")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(Color.wpMuted)
+                        }
+                        .padding(.horizontal, 4)
+                        .frame(minHeight: 44)
                     }
-                    .padding(.horizontal, 4)
+                    .accessibilityIdentifier("settings.privacyPolicy")
 
                     Button {
                         confirmReset = true

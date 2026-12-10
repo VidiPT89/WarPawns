@@ -50,6 +50,7 @@ enum Copy {
         "cancel": ("Cancelar", "Cancel"),
         "confirm": ("Repor", "Reset"),
         "privacy": ("Tudo fica neste aparelho.", "Everything stays on this device."),
+        "privacyPolicy": ("Política de privacidade", "Privacy policy"),
         "attack": ("Ataque", "Attack"),
         "defense": ("Defesa", "Defense"),
         "stamina": ("Resistência", "Stamina"),
@@ -211,6 +212,7 @@ enum Copy {
         "counter": ("Contra-golpe!", "Counter!"),
         "play": ("Jogar", "Play"),
         "music": ("Música", "Music"),
+        "musicVolume": ("Volume da música", "Music volume"),
         "arsenal": ("Arsenal", "Arsenal"),
         "new": ("Novo", "New"),
         "ach_counterStrike": ("Resposta pronta", "Quick Reply"),
@@ -406,7 +408,7 @@ enum Copy {
         "tiebreak", "matchDraw", "draws", "drawReplay", "launchButton", "launchNow", "leftHanded", "newHere",
         "campaign", "tournament", "profile", "campaignTitle", "campaignIntro", "chapterLabel", "chapter0", "chapter1", "chapter2", "chapter3", "boss", "starsHint", "lockedEncounter", "campaignDone", "enc_c1e1", "enc_c1e2", "enc_c1b", "enc_c2e1", "enc_c2e2", "enc_c2b", "enc_c3e1", "enc_c3e2", "enc_c3b", "enc_c4e1", "enc_c4e2", "enc_c4b", "rule_c1e1", "rule_c1e2", "rule_c1b", "rule_c2e1", "rule_c2e2", "rule_c2b", "rule_c3e1", "rule_c3e2", "rule_c3b", "rule_c4e1", "rule_c4e2", "rule_c4b", "tournamentIntro", "quarterFinal", "semiFinal", "final", "nextBout", "startTournament", "newTournament", "abandon", "abandonConfirm", "youWonTournament", "knockedOut", "tournamentWinner", "tournamentPrize", "continue", "coins", "xp", "levelN", "levelUp", "newAchievement", "retry", "back", "xpToNext", "maxLevel", "spiritCoins", "achievements", "trails", "trailsHint", "equip", "equipped", "buy", "campaignStars", "tournamentsWon", "earnHint", "ach_firstWin", "achd_firstWin", "ach_firstSummon", "achd_firstSummon", "ach_fourBeasts", "achd_fourBeasts", "ach_timedGuard", "achd_timedGuard", "ach_allArenas", "achd_allArenas", "ach_campaign", "achd_campaign", "ach_tournament", "achd_tournament", "trail_beast", "trail_ember", "trail_frost", "trail_aurora", "trail_gold", "trail_shadow",
         "ach_dailyStreak", "achd_dailyStreak", "daily", "dailyIntro", "dailyDone", "dailyStreakN", "dailyBonus", "dailyWins",
-        "perfect", "smash", "blocked", "perfectHint", "perfectLaunches", "counter", "ach_counterStrike", "achd_counterStrike", "counters", "play", "arsenal", "new", "music",
+        "perfect", "smash", "blocked", "perfectHint", "perfectLaunches", "counter", "ach_counterStrike", "achd_counterStrike", "counters", "play", "arsenal", "new", "music", "musicVolume", "privacyPolicy",
     ]
 
     static let author = "Developed by David Arsénio Martins"

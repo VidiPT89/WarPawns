@@ -41,7 +41,9 @@ final class SoundBoard {
     private var themes: [MusicTheme: AVAudioPCMBuffer] = [:]
     private var playingTheme: MusicTheme?
     private var musicFade = 0
-    private let musicVolume: Float = 0.32
+    /// The player's music level, 0 to 1, mapped onto the node's range.
+    private var musicLevel: Float = 0.7
+    private var musicVolume: Float { 0.46 * musicLevel }
     /// Lower while the game is paused.
     private var ducked = false
     private var musicTarget: Float { ducked ? musicVolume * 0.3 : musicVolume }
@@ -76,6 +78,17 @@ final class SoundBoard {
             self.musicNode.scheduleBuffer(buffer, at: nil, options: [.loops])
             self.musicNode.play()
             self.ramp(to: self.musicTarget, fade: self.musicFade, steps: 20) {}
+        }
+    }
+
+    /// Sets the music level from the settings slider (0 to 1), straight away.
+    func setMusicLevel(_ level: Double) {
+        queue.async { [weak self] in
+            guard let self else { return }
+            self.musicLevel = Float(min(1, max(0, level)))
+            guard self.ready, self.playingTheme != nil, self.musicNode.isPlaying else { return }
+            self.musicFade += 1
+            self.musicNode.volume = self.musicTarget
         }
     }
 

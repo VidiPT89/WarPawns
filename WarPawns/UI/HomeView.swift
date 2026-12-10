@@ -19,13 +19,16 @@ struct HomeView: View {
             ZStack {
                 ArenaBackdrop(accent: Color.beast(model.selectedBuild.core), intensity: 0.55)
                 GeometryReader { screen in
+                // iPad in landscape: wider content and a bigger stadium, so the sides are not left empty.
+                let wide = sizeClass == .regular && screen.size.width > screen.size.height
                 ScrollView {
                     VStack(spacing: 18) {
                         header
                         playerBar
                         if sizeClass == .regular {
-                            HStack(alignment: .top, spacing: 28) {
-                                stadium.frame(maxWidth: .infinity)
+                            HStack(alignment: wide ? .center : .top, spacing: wide ? 48 : 28) {
+                                stadium(size: wide ? min(560, screen.size.height * 0.55) : 420)
+                                    .frame(maxWidth: .infinity)
                                 VStack(spacing: 18) {
                                     if !model.progress.hasLaunched { newHereCard }
                                     menu
@@ -34,14 +37,14 @@ struct HomeView: View {
                             }
                             .padding(.top, 12)
                         } else {
-                            stadium
+                            stadium(size: 290)
                             if !model.progress.hasLaunched { newHereCard }
                             menu
                         }
                     }
                     .padding(.horizontal, 20)
                     .padding(.bottom, 32)
-                    .frame(maxWidth: 920)
+                    .frame(maxWidth: wide ? 1240 : 920)
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: sizeClass == .regular ? screen.size.height : 0, alignment: .center)
                 }
@@ -156,12 +159,12 @@ struct HomeView: View {
         .accessibilityIdentifier("home.playerBar")
     }
 
-    private var stadium: some View {
+    private func stadium(size: CGFloat) -> some View {
         let build = model.selectedBuild
         return VStack(spacing: 12) {
             SpinningPawn(build: build, speed: 14, showsStadium: true, orbit: true)
                 .aspectRatio(1, contentMode: .fit)
-                .frame(maxWidth: sizeClass == .regular ? 420 : 290)
+                .frame(maxWidth: size)
                 .shadow(color: Color.beast(build.core).opacity(0.3), radius: 30, y: 10)
             VStack(spacing: 3) {
                 Text(model.progress.selected == .forged ? model.t("custom") : Copy.name(build.core, model.lang))

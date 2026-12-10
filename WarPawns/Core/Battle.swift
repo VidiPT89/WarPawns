@@ -604,7 +604,7 @@ struct Match {
         self.difficulty = difficulty
         self.seed = seed
         self.arena = arena
-        self.rival = PawnBuild.preset(Match.rivalBeast(difficulty: difficulty, wins: wins, seed: seed))
+        self.rival = PawnBuild.preset(Match.rivalBeast(difficulty: difficulty, wins: wins, seed: seed, avoiding: player.core))
     }
 
     /// A match against a known rival, as in the campaign and the tournament.
@@ -644,8 +644,11 @@ struct Match {
         return match
     }
 
-    static func rivalBeast(difficulty: Difficulty, wins: Int, seed: UInt64) -> Beast {
-        let pool = difficulty.rivalPool(wins: wins)
+    /// The rival's beast for a quick battle. Never the player's own beast, so the two pawns and names always differ.
+    static func rivalBeast(difficulty: Difficulty, wins: Int, seed: UInt64, avoiding mine: Beast? = nil) -> Beast {
+        var pool = difficulty.rivalPool(wins: wins).filter { $0 != mine }
+        if pool.isEmpty { pool = Beast.allCases.filter { $0 != mine && $0.isUnlocked(wins: wins) } }
+        if pool.isEmpty { pool = Beast.allCases.filter { $0 != mine } }
         var rng = SeededRandom(seed: seed)
         return pool[Int(rng.next() % UInt64(pool.count))]
     }

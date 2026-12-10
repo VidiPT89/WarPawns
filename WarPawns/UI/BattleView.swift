@@ -122,7 +122,7 @@ struct BattleView: View {
         case .campaign(let encounter): return encounter.rival
         case .tournament(let rival, _, _, _, _): return rival
         case .daily(let daily): return daily.rival
-        default: return PawnBuild.preset(Match.rivalBeast(difficulty: difficulty, wins: model.progress.wins, seed: seed))
+        default: return PawnBuild.preset(Match.rivalBeast(difficulty: difficulty, wins: model.progress.wins, seed: seed, avoiding: model.progress.build(for: choice).core))
         }
     }
 

@@ -135,6 +135,7 @@ final class WarPawnsUITests: XCTestCase {
         let knob = music.switches.firstMatch
         (knob.exists ? knob : music).tap()
         XCTAssertEqual(music.value as? String, "1")
+        XCTAssertTrue(element("settings.musicVolume").waitForExistence(timeout: 3), "the volume slider shows once music is on")
         XCTAssertEqual(app.switches["Sound"].value as? String, "0", "music and sound are separate")
     }
 

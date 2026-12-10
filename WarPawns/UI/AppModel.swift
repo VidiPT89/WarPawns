@@ -30,6 +30,7 @@ final class AppModel {
         static let launchButton = "launchButton"
         static let leftHanded = "leftHanded"
         static let music = "music"
+        static let musicLevel = "musicLevel"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -49,6 +50,13 @@ final class AppModel {
         didSet {
             defaults.set(musicOn, forKey: Key.music)
             sounds.playMusic(musicOn ? theme : nil)
+        }
+    }
+    /// Music level from 0 to 1, set in Settings.
+    var musicLevel: Double {
+        didSet {
+            defaults.set(musicLevel, forKey: Key.musicLevel)
+            sounds.setMusicLevel(musicLevel)
         }
     }
     /// The theme the current screen asks for, kept so the music can come back when switched on.
@@ -76,11 +84,13 @@ final class AppModel {
         soundOn = defaults.object(forKey: Key.sound) as? Bool ?? true
         hapticsOn = defaults.object(forKey: Key.haptics) as? Bool ?? true
         musicOn = defaults.object(forKey: Key.music) as? Bool ?? true
+        musicLevel = defaults.object(forKey: Key.musicLevel) as? Double ?? 0.7
         progress = Progress.decode(defaults.data(forKey: Key.save))
         sensitivity = min(1, max(0.4, defaults.object(forKey: Key.sensitivity) as? Double ?? 1))
         aimGuide = defaults.object(forKey: Key.aimGuide) as? Bool ?? true
         launchButton = defaults.bool(forKey: Key.launchButton)
         leftHanded = defaults.bool(forKey: Key.leftHanded)
+        sounds.setMusicLevel(musicLevel)
     }
 
     func t(_ key: String) -> String { Copy.text(key, lang) }

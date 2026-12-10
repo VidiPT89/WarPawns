@@ -313,8 +313,10 @@ for seed in [UInt64(1), 7, 99, 123456] {
 check(Difficulty.champion.rivalPool(wins: 7) == [.stoneRam], "Champion falls back to the ram")
 check(Difficulty.champion.rivalPool(wins: 10) == [.cinderFox, .glacierBear], "Champion brings the last beasts")
 check(Difficulty.suggested(wins: 2) == .rookie && Difficulty.suggested(wins: 6) == .rival && Difficulty.suggested(wins: 7) == .champion, "Suggested level")
-let seeds = Set((0..<40).map { Match(player: lion, difficulty: .rookie, wins: 0, seed: UInt64($0)).rival.core })
+let seeds = Set((0..<40).map { Match(player: .preset(.stoneRam), difficulty: .rookie, wins: 0, seed: UInt64($0)).rival.core })
 check(seeds.count == 3, "Different seeds reach every rival in the pool")
+let lionSeeds = Set((0..<40).map { Match(player: lion, difficulty: .rookie, wins: 0, seed: UInt64($0)).rival.core })
+check(lionSeeds == [.tideSerpent, .stormHawk], "Against the lion, the rookie pool leaves out the lion and reaches the other two")
 
 // MARK: Language
 check(Lang.initial(preferred: ["pt-PT"]) == .pt && Lang.initial(preferred: ["pt-BR"]) == .pt, "Portuguese device starts in PT-PT")
@@ -807,5 +809,19 @@ for (key, pair) in Copy.table {
         check(pair.pt.components(separatedBy: mark).count == pair.en.components(separatedBy: mark).count, "\(key) has the same \(mark) placeholders in both languages")
     }
 }
+
+// A quick battle never puts the player's own beast on the other side, at any level or seed.
+for difficulty in Difficulty.allCases {
+    for mine in Beast.allCases {
+        for wins in [0, 3, 20] {
+            for seed in UInt64(0)..<40 {
+                let match = Match(player: .preset(mine), difficulty: difficulty, wins: wins, seed: seed)
+                check(match.rival.core != mine, "\(difficulty) rival differs from \(mine) (wins \(wins), seed \(seed))")
+            }
+        }
+    }
+}
+check(Match.rivalBeast(difficulty: .champion, wins: 0, seed: 1, avoiding: .stoneRam) != .stoneRam, "A one-beast champion pool falls back to another beast")
+check(Match.rivalBeast(difficulty: .rookie, wins: 0, seed: 7) == Match.rivalBeast(difficulty: .rookie, wins: 0, seed: 7), "The rival is still picked from the seed")
 
 print("All \(checks) checks passed.")
