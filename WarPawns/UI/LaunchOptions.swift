@@ -11,6 +11,7 @@ enum LaunchOptions {
         suite.set("en", forKey: "language")
         suite.set(false, forKey: "sound")
         suite.set(false, forKey: "haptics")
+        suite.set(false, forKey: "music")
         return suite
     }
 }

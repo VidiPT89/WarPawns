@@ -70,6 +70,25 @@ final class GameRulesTests: XCTestCase {
         XCTAssertFalse(battle[.player].canCounter)
     }
 
+    func testEveryMusicThemeIsACleanLoop() {
+        let board = SoundBoard()
+        let themes: [MusicTheme] = [.menu] + Arena.allCases.map { .arena($0) }
+        for theme in themes {
+            let started = Date()
+            let buffer = board.renderTheme(theme)
+            let seconds = Double(buffer.frameLength) / buffer.format.sampleRate
+            let samples = UnsafeBufferPointer(start: buffer.floatChannelData![0], count: Int(buffer.frameLength))
+            let peak = samples.map { abs($0) }.max() ?? 0
+            let rms = (samples.reduce(0) { $0 + Double($1 * $1) } / Double(samples.count)).squareRoot()
+            XCTAssertTrue(samples.allSatisfy { $0.isFinite }, "\(theme) has only real samples")
+            XCTAssertLessThanOrEqual(peak, 0.81, "\(theme) never clips")
+            XCTAssertGreaterThan(rms, 0.1, "\(theme) is audible")
+            XCTAssertEqual(seconds, 8 * 4 * 60 / theme.recipe.bpm, accuracy: 0.01, "\(theme) is eight bars long")
+            XCTAssertLessThan(abs(samples[0] - samples[samples.count - 1]), 0.25, "\(theme) loops without a click")
+            print("theme \(theme): \(String(format: "%.1f", seconds)) s, peak \(peak), rms \(String(format: "%.3f", rms)), rendered in \(String(format: "%.2f", Date().timeIntervalSince(started))) s")
+        }
+    }
+
     func testRewardsArePaidOnce() {
         var progress = Progress()
         let match = decided(.player)

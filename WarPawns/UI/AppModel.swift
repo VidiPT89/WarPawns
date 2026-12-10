@@ -29,6 +29,7 @@ final class AppModel {
         static let aimGuide = "aimGuide"
         static let launchButton = "launchButton"
         static let leftHanded = "leftHanded"
+        static let music = "music"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -43,6 +44,15 @@ final class AppModel {
     }
     var soundOn: Bool { didSet { defaults.set(soundOn, forKey: Key.sound) } }
     var hapticsOn: Bool { didSet { defaults.set(hapticsOn, forKey: Key.haptics) } }
+    /// Background music, apart from the sound effects.
+    var musicOn: Bool {
+        didSet {
+            defaults.set(musicOn, forKey: Key.music)
+            sounds.playMusic(musicOn ? theme : nil)
+        }
+    }
+    /// The theme the current screen asks for, kept so the music can come back when switched on.
+    @ObservationIgnored private var theme: MusicTheme?
     var progress: Progress { didSet { defaults.set(progress.encoded(), forKey: Key.save) } }
     /// Scales the steering finger, from gentle to full.
     var sensitivity: Double { didSet { defaults.set(sensitivity, forKey: Key.sensitivity) } }
@@ -65,6 +75,7 @@ final class AppModel {
         appearance = Appearance(rawValue: defaults.string(forKey: Key.appearance) ?? "") ?? .system
         soundOn = defaults.object(forKey: Key.sound) as? Bool ?? true
         hapticsOn = defaults.object(forKey: Key.haptics) as? Bool ?? true
+        musicOn = defaults.object(forKey: Key.music) as? Bool ?? true
         progress = Progress.decode(defaults.data(forKey: Key.save))
         sensitivity = min(1, max(0.4, defaults.object(forKey: Key.sensitivity) as? Double ?? 1))
         aimGuide = defaults.object(forKey: Key.aimGuide) as? Bool ?? true
@@ -92,6 +103,12 @@ final class AppModel {
     func play(_ cue: Cue) {
         guard soundOn else { return }
         sounds.play(cue)
+    }
+
+    /// Asks for a theme. It plays only while music is on.
+    func music(_ theme: MusicTheme) {
+        self.theme = theme
+        if musicOn { sounds.playMusic(theme) }
     }
 
     @MainActor

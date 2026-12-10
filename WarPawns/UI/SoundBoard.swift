@@ -6,6 +6,29 @@ enum Cue: Hashable {
     case beast(Beast)
 }
 
+/// A looping theme: one for the menus and one per arena. Synthesised, like everything else.
+enum MusicTheme: Hashable {
+    case menu
+    case arena(Arena)
+
+    /// Root note, tempo, a minor or major feel, and how busy the drums are.
+    var recipe: (root: Double, bpm: Double, major: Bool, drums: Double, sparkle: Double) {
+        switch self {
+        case .menu: return (110.00, 96, false, 0.35, 0.5)
+        case .arena(let arena):
+            switch arena {
+            case .training: return (110.00, 100, true, 0.3, 0.4)
+            case .emberColiseum: return (73.42, 124, false, 1, 0.5)
+            case .glacialRing: return (82.41, 104, false, 0.45, 1)
+            case .tempestCircuit: return (98.00, 132, false, 1, 0.6)
+            case .ancientGrove: return (87.31, 108, true, 0.6, 0.7)
+            case .neonFoundry: return (65.41, 128, false, 1, 0.4)
+            case .celestialRift: return (61.74, 96, false, 0.5, 1)
+            }
+        }
+    }
+}
+
 /// Synthesised sound on its own queue, never on the main one. No audio files.
 final class SoundBoard {
     private let queue = DispatchQueue(label: "dev.ividi.WarPawns.sound", qos: .userInitiated)
@@ -14,6 +37,11 @@ final class SoundBoard {
     private var buffers: [Cue: AVAudioPCMBuffer] = [:]
     private var next = 0
     private var ready = false
+    private let musicNode = AVAudioPlayerNode()
+    private var themes: [MusicTheme: AVAudioPCMBuffer] = [:]
+    private var playingTheme: MusicTheme?
+    private var musicFade = 0
+    private let musicVolume: Float = 0.32
     private let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
     private let volume: Float = 0.55
 
@@ -30,6 +58,9 @@ final class SoundBoard {
             engine.connect(node, to: engine.mainMixerNode, format: format)
             players.append(node)
         }
+        engine.attach(musicNode)
+        engine.connect(musicNode, to: engine.mainMixerNode, format: format)
+        musicNode.volume = 0
         engine.mainMixerNode.outputVolume = volume
         buffers[.cord] = render(0.32) { t, n in Self.noise(&n) * 0.5 * Self.env(t, 0.005, 0.32) + sin(2 * .pi * (900 - 1500 * t) * t) * 0.2 * Self.env(t, 0.005, 0.3) }
         buffers[.launch] = renderWhoosh()
@@ -70,6 +101,117 @@ final class SoundBoard {
             node.scheduleBuffer(buffer, at: nil, options: [])
             if !node.isPlaying { node.play() }
         }
+    }
+
+    // MARK: Music
+
+    /// Starts a theme, or stops the music with nil. The same theme again changes nothing.
+    func playMusic(_ theme: MusicTheme?) {
+        queue.async { [weak self] in
+            guard let self, self.ready else { return }
+            guard theme != self.playingTheme else { return }
+            self.playingTheme = theme
+            self.musicFade += 1
+            let fade = self.musicFade
+            guard let theme else {
+                self.ramp(to: 0, fade: fade) { self.musicNode.stop() }
+                return
+            }
+            let buffer = self.themes[theme] ?? self.renderTheme(theme)
+            self.themes[theme] = buffer
+            guard fade == self.musicFade else { return }
+            if !self.engine.isRunning { try? self.engine.start() }
+            self.ramp(to: 0, fade: fade, steps: 6) {
+                self.musicNode.stop()
+                self.musicNode.scheduleBuffer(buffer, at: nil, options: [.loops])
+                self.musicNode.play()
+                self.ramp(to: self.musicVolume, fade: fade, steps: 20) {}
+            }
+        }
+    }
+
+    /// Moves the music volume in small steps on the sound queue, then runs `done`.
+    private func ramp(to target: Float, fade: Int, steps: Int = 10, done: @escaping () -> Void) {
+        let start = musicNode.volume
+        guard steps > 0, abs(start - target) > 0.001 else { done(); return }
+        func step(_ k: Int) {
+            guard fade == musicFade else { return }
+            musicNode.volume = start + (target - start) * Float(k) / Float(steps)
+            if k >= steps { done(); return }
+            queue.asyncAfter(deadline: .now() + 0.03) { step(k + 1) }
+        }
+        step(1)
+    }
+
+    /// Eight bars over a four-chord loop: bass on the eighths, a soft pad, a quiet arpeggio and light drums.
+    /// The tail of the last bar is folded back onto the start, so the loop has no seam.
+    func renderTheme(_ theme: MusicTheme) -> AVAudioPCMBuffer {
+        let recipe = theme.recipe
+        let rate = format.sampleRate
+        let beat = 60 / recipe.bpm
+        let bars = 8
+        let length = Int(Double(bars * 4) * beat * rate)
+        let tail = Int(1.5 * rate)
+        var mix = [Float](repeating: 0, count: length + tail)
+        // Semitones above the root for each chord: i–VI–III–VII in minor, I–V–vi–IV in major.
+        let chords: [[Double]] = recipe.major ? [[0, 4, 7], [7, 11, 14], [9, 12, 16], [5, 9, 12]] : [[0, 3, 7], [-4, 0, 3], [3, 7, 10], [-2, 2, 5]]
+        func freq(_ semis: Double, octave: Double = 0) -> Double { recipe.root * pow(2, (semis + octave * 12) / 12) }
+        func add(_ start: Double, _ seconds: Double, _ gain: Double, _ voice: (Double, Double) -> Double) {
+            let s0 = Int(start * rate), n = Int(seconds * rate)
+            for i in 0..<n where s0 + i < mix.count {
+                let t = Double(i) / rate
+                mix[s0 + i] += Float(voice(t, seconds) * gain)
+            }
+        }
+        var noise: UInt32 = 0xBEEF
+        for bar in 0..<bars {
+            let chord = chords[(bar / 2) % chords.count]
+            let barStart = Double(bar * 4) * beat
+            // Pad: the triad an octave up, slow in, slow out.
+            for semis in chord {
+                let f = freq(semis, octave: 1)
+                add(barStart, beat * 4.2, 0.05) { t, len in
+                    let env = min(1, t / 0.6) * max(0, 1 - max(0, t - len + 0.8) / 0.8)
+                    return (sin(2 * .pi * f * t) + 0.3 * sin(2 * .pi * f * 2.003 * t)) * env
+                }
+            }
+            for eighth in 0..<8 {
+                let t0 = barStart + Double(eighth) * beat / 2
+                // Bass: root, with the fifth on the off-beats.
+                let bf = freq(chord[0] + (eighth % 4 == 3 ? 7 : 0), octave: 0)
+                add(t0, beat * 0.45, 0.16) { t, _ in
+                    (sin(2 * .pi * bf * t) + 0.35 * sin(4 * .pi * bf * t)) * exp(-t * 7) * min(1, t / 0.005)
+                }
+                // Arpeggio: chord tones two octaves up, sixteenth pairs on the busy themes.
+                let tone = chord[(eighth + bar) % chord.count]
+                let af = freq(tone, octave: 2)
+                add(t0, beat * 0.4, 0.035 * recipe.sparkle) { t, _ in
+                    let tri = asin(sin(2 * .pi * af * t)) * 2 / .pi
+                    return tri * exp(-t * 9) * min(1, t / 0.004)
+                }
+            }
+            guard recipe.drums > 0 else { continue }
+            for b in 0..<4 {
+                let t0 = barStart + Double(b) * beat
+                if b % 2 == 0 || recipe.drums >= 1 && b == 3 {
+                    add(t0, 0.25, 0.22 * recipe.drums) { t, _ in sin(2 * .pi * (55 + 90 * exp(-t * 30)) * t) * exp(-t * 14) }
+                }
+                if b % 2 == 1 {
+                    add(t0, 0.18, 0.07 * recipe.drums) { t, _ in Self.noise(&noise) * exp(-t * 22) }
+                }
+                for half in 0..<2 {
+                    add(t0 + Double(half) * beat / 2, 0.05, 0.025 * recipe.drums) { t, _ in Self.noise(&noise) * exp(-t * 90) }
+                }
+            }
+        }
+        for i in 0..<tail { mix[i] += mix[length + i] }
+        let peak = max(0.001, mix.prefix(length).map { abs($0) }.max() ?? 1)
+        let scale = 0.8 / peak
+        let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(length))!
+        buffer.frameLength = AVAudioFrameCount(length)
+        let data = buffer.floatChannelData![0]
+        for i in 0..<length { data[i] = mix[i] * scale }
+        return buffer
     }
 
     // MARK: Synthesis

@@ -90,6 +90,7 @@ struct BattleView: View {
             }
             pickAppeared = true
         }
+        .onDisappear { model.music(.menu) }
         .onChange(of: scenePhase) { _, newPhase in
             // Leaving the foreground pauses the battle; coming back waits for the player.
             if newPhase != .active, isLive { setPaused(true) }
@@ -448,6 +449,7 @@ struct BattleView: View {
         case .campaign, .tournament, .daily:
             match = Match(player: player, rival: rivalBuild, difficulty: difficulty, seed: seed, arena: arena)
         }
+        if let match { model.music(.arena(match.arena)) }
         newBeasts = []
         reward = nil
         blocks = 0
@@ -643,9 +645,11 @@ struct BattleView: View {
 
     private var stadiumScreen: some View {
         GeometryReader { proxy in
-            let side = min(proxy.size.width - 24, proxy.size.height * 0.56, 640)
+            let side = min(proxy.size.width - 8, proxy.size.height * 0.58, 640)
             VStack(spacing: 12) {
                 topBar
+                // The stadium sits in the middle of the free space instead of leaving a hole above the buttons.
+                Spacer(minLength: 0)
                 if let director {
                     ZStack {
                         ArenaCanvas(director: director, lang: model.lang, paused: paused, playerTrail: training ? .beast : model.progress.trail)
@@ -677,11 +681,11 @@ struct BattleView: View {
                     }
 
                     HUD(director: director, match: match, lang: model.lang, training: training)
-                        .frame(maxWidth: side)
+                        .frame(maxWidth: min(side, proxy.size.width - 24))
                 }
                 Spacer(minLength: 0)
                 footer
-                    .frame(maxWidth: side)
+                    .frame(maxWidth: min(side, proxy.size.width - 24))
                     .padding(.bottom, 8)
             }
             .frame(maxWidth: .infinity)

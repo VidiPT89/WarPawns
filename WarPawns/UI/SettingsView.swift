@@ -72,6 +72,8 @@ struct SettingsView: View {
 
                     Card {
                         VStack(spacing: 0) {
+                            toggleRow(model.t("music"), icon: "music.note", isOn: $model.musicOn)
+                            Divider().overlay(Color.wpLine).padding(.vertical, 6)
                             toggleRow(model.t("sound"), icon: "speaker.wave.2.fill", isOn: $model.soundOn)
                             Divider().overlay(Color.wpLine).padding(.vertical, 6)
                             toggleRow(model.t("haptics"), icon: "iphone.radiowaves.left.and.right", isOn: $model.hapticsOn)

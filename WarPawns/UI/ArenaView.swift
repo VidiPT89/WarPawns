@@ -35,6 +35,26 @@ final class ArenaDirector {
     private(set) var flash: (pos: Vec, life: Double)?
     /// A few frames of stillness on a heavy hit, so it lands with weight.
     private var hitStop = 0.0
+    /// The decisive moment of a round: the camera leans in and a ringed-out pawn drops off the rim.
+    struct Finisher {
+        var side: Side
+        var from: Vec
+        var outward: Vec
+        var ringOut: Bool
+        var age: Double
+    }
+    private(set) var finisher: Finisher?
+
+    /// 0 to 1 and back: how far the camera leans in on the finisher.
+    var finisherZoom: Double {
+        guard let f = finisher, !reduceMotion else { return 0 }
+        let a = f.age
+        if a < 0.35 { let x = a / 0.35; return 1 - pow(1 - x, 3) }
+        if a < 1.05 { return 1 }
+        if a < 1.45 { let x = (a - 1.05) / 0.4; return 1 - x * x * (3 - 2 * x) }
+        return 0
+    }
+
     /// Clashes above this strength (about the top tenth) freeze, flash and shout.
     static let smashStrength = 3.5
 
@@ -92,6 +112,7 @@ final class ArenaDirector {
         callouts.removeAll()
         flash = nil
         hitStop = 0
+        finisher = nil
     }
 
     func callout(_ key: String, at pos: Vec, color: UInt32) {
@@ -200,6 +221,18 @@ final class ArenaDirector {
         case .guardUp:
             break
         case .roundOver(let result):
+            if let winner = result.winner, result.reason == .ringOut || result.reason == .breakOut {
+                let loser = battle[winner.other]
+                let n = loser.pos.normalized
+                finisher = Finisher(side: winner.other, from: loser.pos, outward: n == .zero ? Vec(x: 0, y: 1) : n, ringOut: result.reason == .ringOut, age: 0)
+                if result.reason == .ringOut {
+                    for k in 0..<16 {
+                        let a = atan2(n.y, n.x) + Double.random(in: -1.2...1.2)
+                        sparks.append(Spark(pos: loser.pos, vel: Vec(x: cos(a), y: sin(a)) * Double.random(in: 0.3...1.1), life: Double.random(in: 0.4...0.8), color: k % 3 == 0 ? 0xFFFFFF : loser.build.core.colorHex))
+                    }
+                    shocks.append(Shock(pos: loser.pos, age: 0, color: loser.build.core.colorHex, strength: 1.3))
+                }
+            }
             guard result.reason == .breakOut, let winner = result.winner else { break }
             let loser = battle[winner.other]
             for k in 0..<10 {
@@ -212,7 +245,13 @@ final class ArenaDirector {
         }
     }
 
-    private func updateEffects(_ dt: Double) {
+    private func updateEffects(_ realDt: Double) {
+        // While the camera leans in, the sparks and shards drift in slow motion.
+        if var f = finisher {
+            f.age = min(3, f.age + realDt)
+            finisher = f
+        }
+        let dt = finisherZoom > 0.5 ? realDt * 0.35 : realDt
         for i in sparks.indices {
             sparks[i].pos += sparks[i].vel * dt
             sparks[i].vel *= exp(-3.5 * dt)
@@ -248,15 +287,23 @@ struct ArenaCanvas: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        TimelineView(.animation(paused: paused)) { timeline in
-            Canvas { context, size in
-                let alpha = director.advance(to: timeline.date)
-                draw(context, size: size, alpha: alpha)
+        GeometryReader { proxy in
+            let bleed = min(proxy.size.width, proxy.size.height) * ArenaCanvas.bleed
+            TimelineView(.animation(paused: paused)) { timeline in
+                Canvas { context, size in
+                    let alpha = director.advance(to: timeline.date)
+                    draw(context, size: size, inset: bleed, alpha: alpha)
+                }
             }
+            // The canvas reaches past its frame, so the finisher's zoom and the shake are never cut off.
+            .padding(-bleed)
+            .allowsHitTesting(false)
         }
     }
 
-    private func draw(_ context: GraphicsContext, size: CGSize, alpha: Double) {
+    static let bleed: CGFloat = 0.12
+
+    private func draw(_ context: GraphicsContext, size: CGSize, inset: CGFloat, alpha: Double) {
         let dark = scheme == .dark
         var g = context
         if director.shake > 0 {
@@ -264,8 +311,17 @@ struct ArenaCanvas: View {
             let t = director.clock * 90
             g.translateBy(x: CGFloat(sin(t)) * amount, y: CGFloat(cos(t * 1.3)) * amount)
         }
-        let side = min(size.width, size.height)
+        let side = min(size.width, size.height) - inset * 2
         let geo = Art.StadiumGeometry(center: CGPoint(x: size.width / 2, y: size.height / 2), radius: side / 2 * 0.97)
+        let zoom = director.finisherZoom
+        if zoom > 0, let f = director.finisher {
+            // Lean towards the decisive spot, but keep the whole rim in view.
+            let focus = geo.point(f.from * 0.6)
+            let scale = 1 + 0.2 * CGFloat(zoom)
+            g.translateBy(x: focus.x, y: focus.y)
+            g.scaleBy(x: scale, y: scale)
+            g.translateBy(x: -focus.x, y: -focus.y)
+        }
         let erupting = director.eruptions.isEmpty ? 0 : 1.0
         Art.drawStadium(g, geo, dark: dark, pulse: erupting, arena: director.battle.arena, time: director.battle.time)
 
@@ -321,10 +377,20 @@ struct ArenaCanvas: View {
         let order = [0, 1].sorted { director.position($0, alpha).y < director.position($1, alpha).y }
         for i in order {
             let pawn = battle.pawns[i]
-            let pos = director.position(i, alpha)
+            var pos = director.position(i, alpha)
             var pg = g
+            var drawRadius = r
             if pawn.ringedOut {
-                pg.opacity = 0.35
+                if let f = director.finisher, f.side.rawValue == i, f.ringOut {
+                    // Over the rim and down: it slides out, shrinks as it falls and fades.
+                    let t = min(1, f.age / 0.9)
+                    let ease = 1 - pow(1 - t, 2)
+                    pos = f.from + f.outward * (0.22 * ease)
+                    drawRadius = r * CGFloat(1 - 0.4 * ease)
+                    pg.opacity = max(0, 1 - t)
+                } else {
+                    pg.opacity = 0.35
+                }
             }
             if pawn.brokenOut { continue }
             if pawn.guarding {
@@ -340,7 +406,7 @@ struct ArenaCanvas: View {
             }
             let spinVisual = director.running ? min(1, max(0, pawn.spin)) : director.windUp[i]
             let wobble = director.running && pawn.spin < 0.3 ? (0.3 - max(0, pawn.spin)) / 0.3 : 0
-            Art.drawPawn(pg, at: geo.point(pos), radius: r, build: pawn.build, angle: pawn.angle,
+            Art.drawPawn(pg, at: geo.point(pos), radius: drawRadius, build: pawn.build, angle: pawn.angle,
                          spin: spinVisual, dark: dark, wobble: wobble)
         }
 

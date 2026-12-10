@@ -12,6 +12,8 @@
 - ✅ A ripcord launch after a 3-2-1 countdown: pull, aim, and release, with the pawn winding up under your finger
 - ✅ Perfect launch: a gold band on the power meter that moves every round; release inside it for extra spin and a head start on your beast (rivals land it too, more often at higher levels)
 - ✅ Counter: right after a guarded hit, Dash turns into Counter for a second, stronger and free of spin; rivals counter too
+- ✅ The decisive moment in slow motion: on a ring-out or break-out the camera leans in and the losing pawn drops off the rim
+- ✅ Music: a synthesised theme for the menus and one for each arena, with its own switch in Settings, apart from the sound effects
 - ✅ A VS card before every match, and a night stadium behind the arena with spotlights in the arena's colour
 - ✅ Hits with weight: heavy clashes freeze for a beat, flash and shout "Smash!", guarded hits show "Blocked!", and your pawn wears a ring on the floor that pulses red when its spin runs low
 - ✅ Real-time combat: drag on the stadium to steer, plus **Dash**, **Guard** and **Summon**, each with a visible cost and cooldown
@@ -73,7 +75,7 @@ Select the `WarPawns` scheme and run with `⌘R`. For a physical device, set you
 
 From the home arena, open **Battle**, choose a pawn, an arena and a rival level, then pull the ripcord after the countdown; let go inside the gold band for a perfect launch. While the pawns spin, drag on the stadium to steer. **Dash** gives a short burst and costs spin, **Guard** softens the next hit for a moment and turns your next Dash into a Counter, and **Summon** calls your beast out once the bar is full. The round is yours when the other pawn rings out, spins down or breaks apart. First to two rounds takes the match.
 
-**Campaign** leads you through twelve encounters, one after another. **Tournament** sets up an eight-pawn bracket and keeps it until you finish or leave. **Daily Challenge** brings a new rival every day, with a bonus for the day's first win. **Training** walks you through every control against an idle rival. **Collection** shows every beast you have woken. **Forge** builds a custom pawn and keeps it on the device. **Profile** shows your level, coins, records and achievements, and is where you buy and choose trails. **Settings** is where you choose Português (PT-PT) or English, Dark, Light or System appearance, control sensitivity, the aim line, the launch button, left-handed buttons, sound and haptics.
+**Campaign** leads you through twelve encounters, one after another. **Tournament** sets up an eight-pawn bracket and keeps it until you finish or leave. **Daily Challenge** brings a new rival every day, with a bonus for the day's first win. **Training** walks you through every control against an idle rival. **Collection** shows every beast you have woken. **Forge** builds a custom pawn and keeps it on the device. **Profile** shows your level, coins, records and achievements, and is where you buy and choose trails. **Settings** is where you choose Português (PT-PT) or English, Dark, Light or System appearance, control sensitivity, the aim line, the launch button, left-handed buttons, music, sound and haptics.
 
 ## 🧪 Testing
 
@@ -101,7 +103,7 @@ xcodebuild -project WarPawns.xcodeproj -scheme WarPawns \
   -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
 ```
 
-Sound and haptics should be checked on a physical iPhone.
+Music, sound and haptics should be checked on a physical iPhone.
 
 ## 📄 License
 

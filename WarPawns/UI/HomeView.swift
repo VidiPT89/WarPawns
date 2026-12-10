@@ -77,7 +77,10 @@ struct HomeView: View {
             BattleView(kind: .training)
                 .environment(model)
         }
-        .onAppear { appeared = true }
+        .onAppear {
+            appeared = true
+            model.music(.menu)
+        }
     }
 
     private var header: some View {
