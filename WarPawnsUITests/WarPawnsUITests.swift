@@ -6,6 +6,7 @@ final class WarPawnsUITests: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
         app = XCUIApplication()
         app.launchArguments = ["-uiTesting"]
         app.launch()
@@ -47,7 +48,33 @@ final class WarPawnsUITests: XCTestCase {
         XCTAssertTrue(element("action.sparkles").exists)
     }
 
-    func testNewcomerHintOpensTraining() {
+    func testLandscapeBattleOnIPadFillsTheHeight() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "landscape layout is for iPad")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let battle = element("home.battle")
+        XCTAssertTrue(battle.waitForExistence(timeout: 5))
+        sleep(2) // let the rotation settle before tapping
+        battle.tap()
+        let start = element("battle.start")
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        start.tap()
+        let stadium = element("battle.stadium")
+        XCTAssertTrue(stadium.waitForExistence(timeout: 5))
+        sleep(4)
+        let window = app.windows.firstMatch.frame
+        XCTAssertGreaterThan(window.width, window.height, "the iPad is in landscape")
+        XCTAssertGreaterThan(stadium.frame.height, window.height * 0.75, "the stadium takes most of the height")
+        XCTAssertLessThan(stadium.frame.maxX, window.width * 0.72, "the scoreboard and buttons have their own column")
+        let from = stadium.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+        let to = stadium.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 1.1))
+        from.press(forDuration: 0.1, thenDragTo: to)
+        let dash = element("action.bolt.fill")
+        XCTAssertTrue(dash.waitForExistence(timeout: 5))
+        XCTAssertGreaterThan(dash.frame.minX, stadium.frame.maxX, "the buttons sit beside the stadium")
+    }
+
+        func testNewcomerHintOpensTraining() {
         let hint = element("home.newHere")
         XCTAssertTrue(hint.waitForExistence(timeout: 5), "A clean store shows the Training hint")
         hint.tap()
@@ -95,6 +122,20 @@ final class WarPawnsUITests: XCTestCase {
     func testProfileShowsLevelOne() {
         reveal("home.profile").tap()
         XCTAssertTrue(app.staticTexts["Level 1"].waitForExistence(timeout: 5))
+    }
+
+    func testMusicHasItsOwnSwitch() {
+        element("home.settings").tap()
+        let music = app.switches["Music"]
+        XCTAssertTrue(music.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.switches["Sound"].exists)
+        XCTAssertTrue(app.switches["Haptics"].exists)
+        XCTAssertEqual(music.value as? String, "0")
+        // The inner control, so the tap lands on the switch itself and never outside the sheet on iPad.
+        let knob = music.switches.firstMatch
+        (knob.exists ? knob : music).tap()
+        XCTAssertEqual(music.value as? String, "1")
+        XCTAssertEqual(app.switches["Sound"].value as? String, "0", "music and sound are separate")
     }
 
     func testLanguageSwitchesToPortuguese() {

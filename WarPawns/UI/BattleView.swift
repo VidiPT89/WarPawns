@@ -91,6 +91,7 @@ struct BattleView: View {
             pickAppeared = true
         }
         .onDisappear { model.music(.menu) }
+        .onChange(of: paused) { _, value in model.sounds.duck(value) }
         .onChange(of: scenePhase) { _, newPhase in
             // Leaving the foreground pauses the battle; coming back waits for the player.
             if newPhase != .active, isLive { setPaused(true) }
@@ -645,52 +646,84 @@ struct BattleView: View {
 
     private var stadiumScreen: some View {
         GeometryReader { proxy in
-            let side = min(proxy.size.width - 8, proxy.size.height * 0.58, 640)
-            VStack(spacing: 12) {
-                topBar
-                // The stadium sits in the middle of the free space instead of leaving a hole above the buttons.
-                Spacer(minLength: 0)
-                if let director {
-                    ZStack {
-                        ArenaCanvas(director: director, lang: model.lang, paused: paused, playerTrail: training ? .beast : model.progress.trail)
-                        if phase == .ripcord { cordLayer(side: side) }
-                        if case .countdown(let n) = phase {
-                            countdownBadge("\(n)").id(n).transition(.scale(scale: 1.6).combined(with: .opacity))
+            // Landscape iPad: the stadium takes the height and the scoreboard and buttons sit in a column beside it.
+            let wide = proxy.size.width > proxy.size.height * 1.15 && proxy.size.width > 700
+            if wide {
+                let column = min(360, proxy.size.width * 0.32)
+                let side = min(proxy.size.width - column - 48, proxy.size.height - 90, 820)
+                VStack(spacing: 12) {
+                    topBar
+                    HStack(alignment: .center, spacing: 24) {
+                        if let director {
+                            arena(director, side: side)
                         }
-                        if goFlash { countdownBadge(model.t("go")).transition(.scale(scale: 0.6).combined(with: .opacity)) }
-                        if phase == .intro, let match {
-                            versusCard(match, side: side)
-                                .transition(.opacity.combined(with: .scale(scale: 1.1)))
+                        VStack(spacing: 16) {
+                            Spacer(minLength: 0)
+                            if let director {
+                                HUD(director: director, match: match, lang: model.lang, training: training)
+                            }
+                            Spacer(minLength: 0)
+                            footer
+                                .padding(.bottom, 8)
                         }
-                        if case .banner(let result) = phase {
-                            banner(result)
-                                .transition(.scale(scale: 0.8).combined(with: .opacity))
-                        }
+                        .frame(width: column)
                     }
-                    .animation(reduceMotion ? nil : Motion.pop, value: goFlash)
-                    .frame(width: side, height: side)
-                    .contentShape(Rectangle())
-                    .gesture(stadiumGesture(side: side))
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(model.t("stadium"))
-                    .accessibilityIdentifier("battle.stadium")
-                    .accessibilityValue(arenaStatus)
-                    .accessibilityAddTraits(.updatesFrequently)
-                    .accessibilityAction(named: Text(model.t("launchNow"))) {
-                        if phase == .ripcord && !paused { launch(power: 0.85, angle: 0) }
-                    }
-
-                    HUD(director: director, match: match, lang: model.lang, training: training)
-                        .frame(maxWidth: min(side, proxy.size.width - 24))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                Spacer(minLength: 0)
-                footer
-                    .frame(maxWidth: min(side, proxy.size.width - 24))
-                    .padding(.bottom, 8)
+                .contentShape(Rectangle())
+                .gesture(phase == .ripcord ? stadiumGesture(side: side) : nil)
+            } else {
+                let side = min(proxy.size.width - 8, proxy.size.height * 0.58, 780)
+                VStack(spacing: 12) {
+                    topBar
+                    // The stadium sits in the middle of the free space instead of leaving a hole above the buttons.
+                    Spacer(minLength: 0)
+                    if let director {
+                        arena(director, side: side)
+                        HUD(director: director, match: match, lang: model.lang, training: training)
+                            .frame(maxWidth: min(side, proxy.size.width - 24))
+                    }
+                    Spacer(minLength: 0)
+                    footer
+                        .frame(maxWidth: min(side, proxy.size.width - 24))
+                        .padding(.bottom, 8)
+                }
+                .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
+                .gesture(phase == .ripcord ? stadiumGesture(side: side) : nil)
             }
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
-            .gesture(phase == .ripcord ? stadiumGesture(side: side) : nil)
+        }
+    }
+
+    /// The stadium with everything drawn over it: the cord, the countdown, the VS card and the round banner.
+    private func arena(_ director: ArenaDirector, side: CGFloat) -> some View {
+        ZStack {
+            ArenaCanvas(director: director, lang: model.lang, paused: paused, playerTrail: training ? .beast : model.progress.trail)
+            if phase == .ripcord { cordLayer(side: side) }
+            if case .countdown(let n) = phase {
+                countdownBadge("\(n)").id(n).transition(.scale(scale: 1.6).combined(with: .opacity))
+            }
+            if goFlash { countdownBadge(model.t("go")).transition(.scale(scale: 0.6).combined(with: .opacity)) }
+            if phase == .intro, let match {
+                versusCard(match, side: side)
+                    .transition(.opacity.combined(with: .scale(scale: 1.1)))
+            }
+            if case .banner(let result) = phase {
+                banner(result)
+                    .transition(.scale(scale: 0.8).combined(with: .opacity))
+            }
+        }
+        .animation(reduceMotion ? nil : Motion.pop, value: goFlash)
+        .frame(width: side, height: side)
+        .contentShape(Rectangle())
+        .gesture(stadiumGesture(side: side))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(model.t("stadium"))
+        .accessibilityIdentifier("battle.stadium")
+        .accessibilityValue(arenaStatus)
+        .accessibilityAddTraits(.updatesFrequently)
+        .accessibilityAction(named: Text(model.t("launchNow"))) {
+            if phase == .ripcord && !paused { launch(power: 0.85, angle: 0) }
         }
     }
 

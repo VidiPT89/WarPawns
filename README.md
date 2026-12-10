@@ -13,7 +13,8 @@
 - ✅ Perfect launch: a gold band on the power meter that moves every round; release inside it for extra spin and a head start on your beast (rivals land it too, more often at higher levels)
 - ✅ Counter: right after a guarded hit, Dash turns into Counter for a second, stronger and free of spin; rivals counter too
 - ✅ The decisive moment in slow motion: on a ring-out or break-out the camera leans in and the losing pawn drops off the rim
-- ✅ Music: a synthesised theme for the menus and one for each arena, with its own switch in Settings, apart from the sound effects
+- ✅ Music: a synthesised theme for the menus and one for each arena, with its own switch in Settings, apart from the sound effects. It drops while the game is paused and comes back after a call, a trip to the background or a change of headphones
+- ✅ A battle layout for iPad in landscape: the stadium takes the full height, with the scoreboard and buttons beside it
 - ✅ A VS card before every match, and a night stadium behind the arena with spotlights in the arena's colour
 - ✅ Hits with weight: heavy clashes freeze for a beat, flash and shout "Smash!", guarded hits show "Blocked!", and your pawn wears a ring on the floor that pulses red when its spin runs low
 - ✅ Real-time combat: drag on the stadium to steer, plus **Dash**, **Guard** and **Summon**, each with a visible cost and cooldown

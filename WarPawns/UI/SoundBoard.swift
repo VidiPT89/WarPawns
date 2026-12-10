@@ -42,11 +42,52 @@ final class SoundBoard {
     private var playingTheme: MusicTheme?
     private var musicFade = 0
     private let musicVolume: Float = 0.32
+    /// Lower while the game is paused.
+    private var ducked = false
+    private var musicTarget: Float { ducked ? musicVolume * 0.3 : musicVolume }
+    /// Themes take about half a second to render, so they are made here and the effects never wait for them.
+    private let renderQueue = DispatchQueue(label: "dev.ividi.WarPawns.music", qos: .utility)
     private let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
     private let volume: Float = 0.55
 
     init() {
         queue.async { [weak self] in self?.prepare() }
+        // iOS stops the engine on an interruption or a route change (headphones in or out): start it again.
+        let center = NotificationCenter.default
+        center.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil) { [weak self] _ in self?.resume() }
+        center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: nil) { [weak self] note in
+            let type = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt).flatMap(AVAudioSession.InterruptionType.init)
+            if type == .ended { self?.resume() }
+        }
+    }
+
+    /// Restarts the engine if iOS stopped it, and the theme that was playing.
+    func resume() {
+        queue.async { [weak self] in
+            guard let self, self.ready else { return }
+            if !self.engine.isRunning {
+                try? AVAudioSession.sharedInstance().setActive(true)
+                guard (try? self.engine.start()) != nil else { return }
+                self.players.forEach { $0.play() }
+            }
+            guard let theme = self.playingTheme, let buffer = self.themes[theme], !self.musicNode.isPlaying else { return }
+            self.musicFade += 1
+            self.musicNode.volume = 0
+            self.musicNode.scheduleBuffer(buffer, at: nil, options: [.loops])
+            self.musicNode.play()
+            self.ramp(to: self.musicTarget, fade: self.musicFade, steps: 20) {}
+        }
+    }
+
+    /// Lowers the music (paused) or brings it back.
+    func duck(_ on: Bool) {
+        queue.async { [weak self] in
+            guard let self, self.ready, self.ducked != on else { return }
+            self.ducked = on
+            guard self.playingTheme != nil, self.musicNode.isPlaying else { return }
+            self.musicFade += 1
+            self.ramp(to: self.musicTarget, fade: self.musicFade, steps: 8) {}
+        }
     }
 
     private func prepare() {
@@ -109,6 +150,14 @@ final class SoundBoard {
     func playMusic(_ theme: MusicTheme?) {
         queue.async { [weak self] in
             guard let self, self.ready else { return }
+            // A new screen always starts at full level, even if the last one was left while paused.
+            if self.ducked {
+                self.ducked = false
+                if theme == self.playingTheme, theme != nil {
+                    self.musicFade += 1
+                    self.ramp(to: self.musicTarget, fade: self.musicFade, steps: 8) {}
+                }
+            }
             guard theme != self.playingTheme else { return }
             self.playingTheme = theme
             self.musicFade += 1
@@ -117,16 +166,32 @@ final class SoundBoard {
                 self.ramp(to: 0, fade: fade) { self.musicNode.stop() }
                 return
             }
-            let buffer = self.themes[theme] ?? self.renderTheme(theme)
-            self.themes[theme] = buffer
-            guard fade == self.musicFade else { return }
-            if !self.engine.isRunning { try? self.engine.start() }
-            self.ramp(to: 0, fade: fade, steps: 6) {
-                self.musicNode.stop()
-                self.musicNode.scheduleBuffer(buffer, at: nil, options: [.loops])
-                self.musicNode.play()
-                self.ramp(to: self.musicVolume, fade: fade, steps: 20) {}
+            if let buffer = self.themes[theme] {
+                self.start(buffer, fade: fade)
+            } else {
+                self.renderQueue.async {
+                    let buffer = self.renderTheme(theme)
+                    self.queue.async {
+                        self.themes[theme] = buffer
+                        guard fade == self.musicFade else { return }
+                        self.start(buffer, fade: fade)
+                    }
+                }
             }
+        }
+    }
+
+    /// Fades the old theme out, then loops the new one and fades it in.
+    private func start(_ buffer: AVAudioPCMBuffer, fade: Int) {
+        if !engine.isRunning {
+            guard (try? engine.start()) != nil else { return }
+            players.forEach { $0.play() }
+        }
+        ramp(to: 0, fade: fade, steps: 6) {
+            self.musicNode.stop()
+            self.musicNode.scheduleBuffer(buffer, at: nil, options: [.loops])
+            self.musicNode.play()
+            self.ramp(to: self.musicTarget, fade: fade, steps: 20) {}
         }
     }
 
