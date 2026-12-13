@@ -132,9 +132,4 @@ final class AppModel {
     func resetProgress() {
         progress.reset()
     }
-
-    func open(_ url: String) {
-        guard let url = URL(string: url) else { return }
-        UIApplication.shared.open(url)
-    }
 }

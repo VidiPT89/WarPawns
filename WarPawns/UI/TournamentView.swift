@@ -2,10 +2,15 @@ import SwiftUI
 
 /// An eight-pawn knockout. The player fights their bouts; the engine fights the rest.
 struct TournamentView: View {
+    struct Bout: Identifiable {
+        let id = UUID()
+        let kind: BattleKind
+    }
+
     @Environment(AppModel.self) private var model
-    @State private var showBout = false
-    /// Fixed when the bout starts, so the battle keeps its setup while the bracket moves on behind it.
-    @State private var boutKind: BattleKind?
+    /// The bout on screen. Fixed when it starts, so the battle keeps its setup while the bracket moves on behind it.
+    /// Presented by item, not by a flag: with a flag the cover could read the setup before it was set and open black.
+    @State private var bout: Bout?
     @State private var simulating = false
     @State private var confirmLeave = false
     @State private var appeared = false
@@ -51,15 +56,15 @@ struct TournamentView: View {
         } message: {
             Text(model.t("abandonConfirm"))
         }
-        .fullScreenCover(isPresented: $showBout) {
-            if let boutKind {
-                BattleView(kind: boutKind, onFinish: { match in
-                    // A drawn bout is replayed: the bracket only moves on a decision.
-                    guard let winner = match.winner else { return }
-                    advance(playerWon: winner == .player)
-                })
-                    .environment(model)
-            }
+        .fullScreenCover(item: $bout) { bout in
+            BattleView(kind: bout.kind, onFinish: { match in
+                // A drawn bout is replayed: the bracket only moves on a decision.
+                guard let winner = match.winner else { return }
+                advance(playerWon: winner == .player)
+            }, onForfeit: {
+                advance(playerWon: false)
+            })
+                .environment(model)
         }
     }
 
@@ -154,9 +159,8 @@ struct TournamentView: View {
                     }
                     PrimaryButton(title: model.t("nextBout"), icon: "bolt.fill", enabled: !simulating) {
                         model.play(.tap)
-                        boutKind = .tournament(rival: entrant.build, level: entrant.level, arena: tournament.arena,
-                                               isFinal: tournament.isFinal, stage: Copy.stage(tournament.stage, of: tournament, model.lang))
-                        showBout = true
+                        bout = Bout(kind: .tournament(rival: entrant.build, level: entrant.level, arena: tournament.arena,
+                                                      isFinal: tournament.isFinal, stage: Copy.stage(tournament.stage, of: tournament, model.lang)))
                     }
                     .overlay { if simulating { ProgressView().tint(Color.ink) } }
                     .accessibilityIdentifier("nextBout")

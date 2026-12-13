@@ -98,11 +98,6 @@ struct Tournament: Codable, Equatable {
         case nil: return seed % 2 == 0 ? a : b
         }
     }
-
-    /// Who reached which stage, for the bracket on screen.
-    func reached(_ entrant: Int) -> Int {
-        stages.lastIndex { $0.contains(entrant) } ?? 0
-    }
 }
 
 extension Difficulty {

@@ -18,6 +18,8 @@ struct BattleView: View {
     var kind: BattleKind = .quick
     /// Called once when the match is decided, before the result screen.
     var onFinish: ((Match) -> Void)? = nil
+    /// Called when the player quits a match that has started and is not decided. Set only where quitting counts as a loss.
+    var onForfeit: (() -> Void)? = nil
 
     private var training: Bool { kind == .training }
     private var isQuick: Bool { kind == .quick }
@@ -88,13 +90,28 @@ struct BattleView: View {
             default:
                 break
             }
+            if !available.contains(choice), let first = available.first { choice = first }
             pickAppeared = true
         }
-        .onDisappear { model.music(.menu) }
+        .onDisappear {
+            // Stop everything this battle started: pending countdowns, the simulation and its event callback.
+            roundToken += 1
+            director?.running = false
+            director?.onEvents = nil
+            model.music(.menu)
+        }
+        .onChange(of: phase) { _, newPhase in announce(newPhase) }
         .onChange(of: paused) { _, value in model.sounds.duck(value) }
         .onChange(of: scenePhase) { _, newPhase in
             // Leaving the foreground pauses the battle; coming back waits for the player.
-            if newPhase != .active, isLive { setPaused(true) }
+            guard newPhase != .active else { return }
+            // A pull cut short by the system never reaches onEnded: drop it.
+            if pulling {
+                pulling = false
+                pull = .zero
+                director?.windUp[0] = 0.15
+            }
+            if isLive { setPaused(true) }
         }
     }
 
@@ -114,7 +131,21 @@ struct BattleView: View {
     // MARK: Pick
 
     private var available: [PawnChoice] {
-        model.progress.unlocked.map { PawnChoice.preset($0) } + [.forged]
+        let all = model.progress.unlocked.map { PawnChoice.preset($0) } + [.forged]
+        // Against a set rival, keep its beast out of the player's hands, so a bout is never a mirror.
+        guard let rivalCore = fixedRival?.core else { return all }
+        let other = all.filter { model.progress.build(for: $0).core != rivalCore }
+        return other.isEmpty ? all : other
+    }
+
+    /// The rival when the mode sets it (campaign, tournament, daily).
+    private var fixedRival: PawnBuild? {
+        switch kind {
+        case .campaign(let encounter): return encounter.rival
+        case .tournament(let rival, _, _, _, _): return rival
+        case .daily(let daily): return daily.rival
+        case .quick, .training: return nil
+        }
     }
 
     private var rivalBuild: PawnBuild {
@@ -513,7 +544,7 @@ struct BattleView: View {
     }
 
     private func launch(power: Double, angle: Double, perfect: Bool = false) {
-        guard let director, let match else { return }
+        guard phase == .ripcord, let director, let match else { return }
         let rival = match.rivalLaunch(round: match.rounds.count)
         let rivalPerfect = !training && rival.perfect
         director.battle.launch(.player, power: power, angle: angle, perfect: perfect)
@@ -627,9 +658,44 @@ struct BattleView: View {
         startMatch()
     }
 
+    /// Training loops the round. Anywhere else a restart begins a fresh match, so a round going badly
+    /// cannot be replayed with the rival's moves known, and nothing from the dropped round is counted.
     private func restartRound() {
         setPaused(false)
-        prepareRound()
+        if training {
+            prepareRound()
+        } else {
+            seed = UInt64.random(in: 1...UInt64.max)
+            startMatch()
+        }
+    }
+
+    /// Leaves from the pause menu. A decided match is still recorded; an undecided tournament bout is lost.
+    private func quit() {
+        setPaused(false)
+        roundToken += 1
+        director?.running = false
+        if let match, !training, reward == nil {
+            if match.isOver {
+                completeMatch(match)
+            } else {
+                onForfeit?()
+            }
+        }
+        dismiss()
+    }
+
+    /// VoiceOver hears the countdown, the go and each round's result.
+    private func announce(_ phase: Phase) {
+        guard voiceOver else { return }
+        let text: String
+        switch phase {
+        case .countdown(let n): text = "\(n)"
+        case .ripcord: text = model.t("go")
+        case .banner: text = arenaStatus
+        default: return
+        }
+        AccessibilityNotification.Announcement(text).post()
     }
 
     private func bannerText(_ result: RoundResult) -> String {
@@ -795,6 +861,7 @@ struct BattleView: View {
                 model.play(.tap)
                 setPaused(true)
             }
+            .accessibilityIdentifier("battle.pause")
             Spacer()
             VStack(spacing: 1) {
                 if let match {
@@ -1046,13 +1113,20 @@ struct BattleView: View {
                 }
                 SecondaryButton(title: model.t("quit"), icon: "xmark") {
                     model.play(.tap)
-                    director?.running = false
-                    dismiss()
+                    quit()
+                }
+                .accessibilityIdentifier("battle.quit")
+                if onForfeit != nil {
+                    Text(model.t("quitForfeits"))
+                        .font(.rounded(13, .medium))
+                        .foregroundStyle(.white.opacity(0.75))
+                        .multilineTextAlignment(.center)
                 }
             }
             .padding(24)
             .frame(maxWidth: 380)
         }
+        .accessibilityAddTraits(.isModal)
     }
 
     // MARK: Result

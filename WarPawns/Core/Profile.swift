@@ -64,15 +64,11 @@ struct MatchReport: Equatable {
     var mode: PlayMode
     var winner: Side?
     var drawn: Bool
-    var playerBeast: Beast
     var arena: Arena
-    var bursts: Int
-    var ringOuts: Int
     /// Rounds the player lost by ring-out.
     var ringOutsTaken: Int
     /// Hits the player took inside the guard window.
     var blocks: Int
-    var playerRounds: Int
     var rivalRounds: Int
 
     init(match: Match, battleID: String, mode: PlayMode, blocks: Int = 0) {
@@ -80,13 +76,9 @@ struct MatchReport: Equatable {
         self.mode = mode
         winner = match.winner
         drawn = match.isDrawn
-        playerBeast = match.player.core
         arena = match.arena
-        bursts = match.bursts
-        ringOuts = match.ringOuts
         ringOutsTaken = match.rounds.filter { $0.winner == .rival && $0.reason == .ringOut }.count
         self.blocks = blocks
-        playerRounds = match.playerWins
         rivalRounds = match.rivalWins
     }
 }

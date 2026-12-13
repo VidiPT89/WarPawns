@@ -554,7 +554,9 @@ struct Battle {
             if a.ringedOut != b.ringedOut {
                 outcome = RoundResult(winner: a.ringedOut ? .rival : .player, reason: .ringOut)
             } else {
-                outcome = RoundResult(winner: Battle.compare(a, b), reason: Battle.reason(a.ringedOut ? a : (a.brokenOut ? a : b)))
+                // The reason is how the loser fell.
+                let winner = Battle.compare(a, b)
+                outcome = RoundResult(winner: winner, reason: Battle.reason(winner == .player ? b : a))
             }
         } else if a.isOut {
             outcome = RoundResult(winner: .rival, reason: Battle.reason(a))

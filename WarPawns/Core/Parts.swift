@@ -42,20 +42,6 @@ enum Beast: String, CaseIterable, Codable, Identifiable {
         }
     }
 
-    /// The energy ring that shares the beast's element.
-    var ring: EnergyRing {
-        switch self {
-        case .emberLion: return .ember
-        case .tideSerpent: return .tide
-        case .stormHawk: return .storm
-        case .stoneRam: return .stone
-        case .duskWolf: return .dusk
-        case .dawnStag: return .dawn
-        case .cinderFox: return .cinder
-        case .glacierBear: return .glacier
-        }
-    }
-
     func isUnlocked(wins: Int) -> Bool { wins >= unlockWins }
 }
 

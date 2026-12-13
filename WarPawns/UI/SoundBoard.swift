@@ -66,12 +66,15 @@ final class SoundBoard {
     /// Restarts the engine if iOS stopped it, and the theme that was playing.
     func resume() {
         queue.async { [weak self] in
-            guard let self, self.ready else { return }
+            guard let self, !self.buffers.isEmpty else { return }
             if !self.engine.isRunning {
+                // Also covers a first start that failed at launch (audio busy): the sounds come back on the next resume.
                 try? AVAudioSession.sharedInstance().setActive(true)
                 guard (try? self.engine.start()) != nil else { return }
                 self.players.forEach { $0.play() }
+                self.ready = true
             }
+            guard self.ready else { return }
             guard let theme = self.playingTheme, let buffer = self.themes[theme], !self.musicNode.isPlaying else { return }
             self.musicFade += 1
             self.musicNode.volume = 0

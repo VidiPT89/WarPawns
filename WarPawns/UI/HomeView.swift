@@ -12,6 +12,9 @@ struct HomeView: View {
     @State private var showBattle = false
     @State private var showTraining = false
     @State private var daily: DailyChallenge?
+    /// Today's challenge, kept in state so the tile turns over at midnight and on return to the app.
+    @State private var today = DailyChallenge.today()
+    @Environment(\.scenePhase) private var scenePhase
     @State private var appeared = false
 
     var body: some View {
@@ -84,6 +87,17 @@ struct HomeView: View {
             appeared = true
             model.music(.menu)
         }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { refreshDay() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
+            refreshDay()
+        }
+    }
+
+    private func refreshDay() {
+        let now = DailyChallenge.today()
+        if now.day != today.day { today = now }
     }
 
     private var header: some View {
@@ -222,14 +236,13 @@ struct HomeView: View {
     }
 
     private var dailyDetail: String {
-        let today = DailyChallenge.today()
         if model.progress.dailyDone(today.day) { return model.t("dailyDone") }
         let streak = model.progress.currentDailyStreak(today: today.day)
         let rival = Copy.name(today.rival.core, model.lang)
         return streak > 0 ? "\(rival) · \(String(format: model.t("dailyStreakN"), streak))" : "\(rival) · \(Copy.name(today.arena, model.lang))"
     }
 
-    private var dailyIsNew: Bool { !model.progress.dailyDone(DailyChallenge.today().day) }
+    private var dailyIsNew: Bool { !model.progress.dailyDone(today.day) }
 
     private var menu: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -252,7 +265,7 @@ struct HomeView: View {
                 .accessibilityIdentifier("home.tournament")
                 .stagger(2, $appeared)
                 ModeTile(title: model.t("daily"), icon: "calendar", detail: dailyDetail, tint: Color(hex: 0x55C9F0), badge: dailyIsNew ? model.t("new") : nil) {
-                    model.play(.tap); daily = DailyChallenge.today()
+                    model.play(.tap); refreshDay(); daily = today
                 }
                 .accessibilityIdentifier("home.daily")
                 .stagger(3, $appeared)

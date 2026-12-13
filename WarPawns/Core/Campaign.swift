@@ -4,7 +4,6 @@ import Foundation
 struct Encounter: Identifiable, Equatable {
     let id: String
     let chapter: Int
-    let index: Int
     let rival: PawnBuild
     let difficulty: Difficulty
     let arena: Arena
@@ -25,18 +24,18 @@ enum Campaign {
 
     /// Bosses bring builds you can read on their rule card: no hidden stats.
     static let encounters: [Encounter] = [
-        Encounter(id: "c1e1", chapter: 0, index: 0, rival: .preset(.tideSerpent), difficulty: .rookie, arena: .emberColiseum, isBoss: false),
-        Encounter(id: "c1e2", chapter: 0, index: 1, rival: .preset(.stormHawk), difficulty: .rookie, arena: .emberColiseum, isBoss: false),
-        Encounter(id: "c1b", chapter: 0, index: 2, rival: PawnBuild(ring: .ember, core: .emberLion, disc: .heavy, tip: .rubber), difficulty: .rival, arena: .emberColiseum, isBoss: true),
-        Encounter(id: "c2e1", chapter: 1, index: 0, rival: .preset(.stoneRam), difficulty: .rival, arena: .glacialRing, isBoss: false),
-        Encounter(id: "c2e2", chapter: 1, index: 1, rival: .preset(.duskWolf), difficulty: .rival, arena: .tempestCircuit, isBoss: false),
-        Encounter(id: "c2b", chapter: 1, index: 2, rival: PawnBuild(ring: .glacier, core: .glacierBear, disc: .anchor, tip: .rubber), difficulty: .rival, arena: .glacialRing, isBoss: true),
-        Encounter(id: "c3e1", chapter: 2, index: 0, rival: .preset(.dawnStag), difficulty: .rival, arena: .ancientGrove, isBoss: false),
-        Encounter(id: "c3e2", chapter: 2, index: 1, rival: .preset(.cinderFox), difficulty: .champion, arena: .tempestCircuit, isBoss: false),
-        Encounter(id: "c3b", chapter: 2, index: 2, rival: PawnBuild(ring: .dusk, core: .duskWolf, disc: .heavy, tip: .semiFlat), difficulty: .champion, arena: .ancientGrove, isBoss: true),
-        Encounter(id: "c4e1", chapter: 3, index: 0, rival: .preset(.stormHawk), difficulty: .champion, arena: .neonFoundry, isBoss: false),
-        Encounter(id: "c4e2", chapter: 3, index: 1, rival: .preset(.glacierBear), difficulty: .champion, arena: .celestialRift, isBoss: false),
-        Encounter(id: "c4b", chapter: 3, index: 2, rival: PawnBuild(ring: .storm, core: .cinderFox, disc: .heavy, tip: .flat), difficulty: .champion, arena: .celestialRift, isBoss: true),
+        Encounter(id: "c1e1", chapter: 0, rival: .preset(.tideSerpent), difficulty: .rookie, arena: .emberColiseum, isBoss: false),
+        Encounter(id: "c1e2", chapter: 0, rival: .preset(.stormHawk), difficulty: .rookie, arena: .emberColiseum, isBoss: false),
+        Encounter(id: "c1b", chapter: 0, rival: PawnBuild(ring: .ember, core: .emberLion, disc: .heavy, tip: .rubber), difficulty: .rival, arena: .emberColiseum, isBoss: true),
+        Encounter(id: "c2e1", chapter: 1, rival: .preset(.stoneRam), difficulty: .rival, arena: .glacialRing, isBoss: false),
+        Encounter(id: "c2e2", chapter: 1, rival: .preset(.duskWolf), difficulty: .rival, arena: .tempestCircuit, isBoss: false),
+        Encounter(id: "c2b", chapter: 1, rival: PawnBuild(ring: .glacier, core: .glacierBear, disc: .anchor, tip: .rubber), difficulty: .rival, arena: .glacialRing, isBoss: true),
+        Encounter(id: "c3e1", chapter: 2, rival: .preset(.dawnStag), difficulty: .rival, arena: .ancientGrove, isBoss: false),
+        Encounter(id: "c3e2", chapter: 2, rival: .preset(.cinderFox), difficulty: .champion, arena: .tempestCircuit, isBoss: false),
+        Encounter(id: "c3b", chapter: 2, rival: PawnBuild(ring: .dusk, core: .duskWolf, disc: .heavy, tip: .semiFlat), difficulty: .champion, arena: .ancientGrove, isBoss: true),
+        Encounter(id: "c4e1", chapter: 3, rival: .preset(.stormHawk), difficulty: .champion, arena: .neonFoundry, isBoss: false),
+        Encounter(id: "c4e2", chapter: 3, rival: .preset(.glacierBear), difficulty: .champion, arena: .celestialRift, isBoss: false),
+        Encounter(id: "c4b", chapter: 3, rival: PawnBuild(ring: .storm, core: .cinderFox, disc: .heavy, tip: .flat), difficulty: .champion, arena: .celestialRift, isBoss: true),
     ]
 
     static func encounter(_ id: String) -> Encounter? { encounters.first { $0.id == id } }

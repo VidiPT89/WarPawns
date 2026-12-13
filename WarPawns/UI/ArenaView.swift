@@ -6,7 +6,10 @@ final class ArenaDirector {
     var battle: Battle
     var running = false
     /// Paused by the player or by the app leaving the foreground: nothing advances.
-    var paused = false
+    var paused = false {
+        // The canvas stops while paused: start the clock again on resume, so the fight does not jump ahead.
+        didSet { if oldValue && !paused { lastDate = nil } }
+    }
     var brain: OpponentBrain?
     /// Pieces of a pawn that broke apart.
     private(set) var shards: [Shard] = []
@@ -108,6 +111,7 @@ final class ArenaDirector {
         eruptions.removeAll()
         accumulator = 0
         lastDate = nil
+        windUp = [0.15, 0.4]
         shake = 0
         callouts.removeAll()
         flash = nil

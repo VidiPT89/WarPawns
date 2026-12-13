@@ -104,6 +104,38 @@ final class WarPawnsUITests: XCTestCase {
         XCTAssertTrue(element("nextBout").waitForExistence(timeout: 5))
     }
 
+    /// The first bout opens on the pick screen, not on an empty black cover.
+    func testTournamentBoutOpensWithContent() {
+        reveal("home.tournament").tap()
+        let start = element("startTournament")
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        start.tap()
+        let next = element("nextBout")
+        XCTAssertTrue(next.waitForExistence(timeout: 5))
+        next.tap()
+        XCTAssertTrue(element("battle.start").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("battle.close").exists)
+    }
+
+    /// Leaving a tournament bout from the pause menu counts as a loss: the bracket shows the player out.
+    func testLeavingATournamentBoutKnocksThePlayerOut() {
+        reveal("home.tournament").tap()
+        XCTAssertTrue(element("startTournament").waitForExistence(timeout: 5))
+        element("startTournament").tap()
+        XCTAssertTrue(element("nextBout").waitForExistence(timeout: 5))
+        element("nextBout").tap()
+        XCTAssertTrue(element("battle.start").waitForExistence(timeout: 5))
+        element("battle.start").tap()
+        let pause = element("battle.pause")
+        XCTAssertTrue(pause.waitForExistence(timeout: 5))
+        pause.tap()
+        let quit = element("battle.quit")
+        XCTAssertTrue(quit.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["In the tournament, leaving counts as a loss."].exists)
+        quit.tap()
+        XCTAssertTrue(app.staticTexts["Knocked out"].waitForExistence(timeout: 5))
+    }
+
     func testDailyChallengeOpensWithItsRival() {
         reveal("home.daily").tap()
         XCTAssertTrue(app.staticTexts["Daily Challenge"].waitForExistence(timeout: 5))
