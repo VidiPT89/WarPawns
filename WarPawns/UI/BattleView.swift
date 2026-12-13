@@ -651,8 +651,15 @@ struct BattleView: View {
         phase = .result
     }
 
+    /// A daily challenge whose day has ended while it was open.
+    private var isStaleDaily: Bool {
+        if case .daily(let daily) = kind { return daily.day != DailyChallenge.today().day }
+        return false
+    }
+
     /// A rematch, or another try at an encounter, with a fresh seed.
     private func again() {
+        guard !isStaleDaily else { return }
         model.play(.tap)
         seed = UInt64.random(in: 1...UInt64.max)
         startMatch()
@@ -1188,7 +1195,10 @@ struct BattleView: View {
             VStack(spacing: 12) {
                 switch kind {
                 case .quick, .training, .daily:
-                    PrimaryButton(title: model.t("again"), icon: "arrow.clockwise") { again() }
+                    // Past midnight the challenge on screen is yesterday's: only home, where today's waits.
+                    if !isStaleDaily {
+                        PrimaryButton(title: model.t("again"), icon: "arrow.clockwise") { again() }
+                    }
                     SecondaryButton(title: model.t("home"), icon: "house.fill") {
                         model.play(.tap)
                         dismiss()
